@@ -1168,6 +1168,15 @@ body.social #sakura,body.social #ambCv{display:none !important;}
 #so .gs-tabs button.on{background:#2b3d52;color:#6ab7f5;}
 .gs-head{display:flex;justify-content:space-between;align-items:center;color:#7f8d9c;font-size:13px;}
 </style>
+<style>
+.mc .mc-mic{transform:none;background:#2b3d52;flex:0 0 auto;}
+.mc .mc-voice{background:rgba(255,255,255,.14);border-radius:99px;padding:8px 18px;direction:ltr;}
+#mkCall{position:fixed;inset:0;z-index:250;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#151d27;color:#fff;font-family:'Vazirmatn',sans-serif;}
+#mkCall[hidden]{display:none;}
+#mkCall div{display:flex;gap:24px;margin-top:40px;}
+#mkCall button{border:0;border-radius:99px;padding:16px 34px;color:#fff;font:700 15px 'Vazirmatn',sans-serif;cursor:pointer;}
+#mkCall .red{background:#e5484d;} #mkCall .green{background:#2fae4e;}
+</style>
 </head>
 <body class="theme-1">
 <!-- ===================== JAPANESE SCENERY (behind everything) ===================== -->
@@ -1320,11 +1329,11 @@ body.social #sakura,body.social #ambCv{display:none !important;}
       <div class="mc-scroll" id="mcContacts"></div>
     </div>
     <div class="mc" id="mcRoom" hidden>
-      <header class="mc-head"><button type="button" data-mc="search" aria-label="جستجو">🔍</button><button type="button" data-mc="back" aria-label="بازگشت">➜</button><img class="mc-logo" alt=""><div class="mc-title"><b id="mcRoomName">MANCHIKZ Global 🌍</b><small id="mcMembers">گپ همگانی</small></div><button type="button" data-mc="menu" aria-label="منو">⋮</button></header>
+      <header class="mc-head"><button type="button" data-mc="search" aria-label="جستجو">🔍</button><button type="button" data-mc="back" aria-label="بازگشت">➜</button><img class="mc-logo" alt=""><button type="button" data-mc="call" id="mcCall" aria-label="تماس صوتی" hidden>📞</button><div class="mc-title"><b id="mcRoomName">MANCHIKZ Global 🌍</b><small id="mcMembers">گپ همگانی</small></div><button type="button" data-mc="menu" aria-label="منو">⋮</button></header>
       <div class="mc-body"><div class="mc-mark"><img class="mc-logo big" alt=""><b>MANCHIKZ</b></div><div class="mc-msgs" id="mcMsgs"></div></div>
       <div class="mc-actions" id="mcActions" hidden><button type="button" data-mc="report">🚩 گزارش پیام</button><button type="button" data-mc="block">⛔ مسدود کردن</button><button type="button" data-mc="cancel">✕</button></div>
       <div class="mc-emojis" id="mcEmojis" hidden></div>
-      <div class="mc-send"><div class="mc-box"><button type="button" data-mc="emoji" aria-label="ایموجی">☺</button><input id="mcInput" maxlength="500" placeholder="پیام بنویس…" dir="auto"></div><button type="button" class="mc-go" data-mc="send" aria-label="ارسال">➤</button></div>
+      <div class="mc-send"><div class="mc-box"><button type="button" data-mc="emoji" aria-label="ایموجی">☺</button><input id="mcInput" maxlength="500" placeholder="پیام بنویس…" dir="auto"></div><button type="button" class="mc-go mc-mic" id="mcRecX" data-mc="recx" aria-label="لغو ضبط" hidden>✕</button><button type="button" class="mc-go mc-mic" id="mcMic" data-mc="rec" aria-label="ضبط ویس">🎤</button><button type="button" class="mc-go" data-mc="send" aria-label="ارسال">➤</button></div>
     </div>
     <div class="mc-menu" id="mcMenu" hidden><button type="button" data-mc="look">🎨 ظاهر چت</button><button type="button" data-mc="unblock">♻️ رفع مسدودی‌ها</button></div>
   </div>
@@ -8447,7 +8456,7 @@ const CUSTOM={
   ask:['سؤال بپرس',()=>note('سؤالت رو از طریق کانال تلگرام بازی مطرح کن.')+'<p class="pg-note"><a href="https://t.me/kingaf77" target="_blank" rel="noopener">@kingaf77</a></p>'],
   faq:['سؤالات متداول',()=>note('<b>بازی آنلاین وصل نمی‌شه؟</b><br>اینترنت یا فیلترشکن رو بررسی کن و صفحه رو تازه کن.')+note('<b>امتیاز و سکه کجا ذخیره می‌شه؟</b><br>فعلاً فقط روی همین دستگاه.')+note('<b>کد هدیه چطور فعال می‌شه؟</b><br>اول با گوگل وارد شو. هر کد برای هر حساب یک باره.')],
   features:['امکانات بازی',()=>note('منچ کلاسیک و مدرن، مار و پله، بازی آفلاین و آنلاین، روم با کد و لینک، چت و واکنش داخل روم، فروشگاه و ماموریت‌ها.')],
-  policy:['سیاست حریم خصوصی',()=>note('ورود با گوگل از طریق Supabase انجام می‌شه و ایمیل، نام و عکس حسابت اونجا نگه داشته می‌شه. ایمیل به بازیکن‌ها نشون داده نمی‌شه.')+note('نام نمایشی، بیو، گروه‌ها و کانال‌ها (با پیام‌هاشون) و سابقه‌ی کدهای هدیه هم روی سرور ذخیره می‌شن. یوزرنیم، دوستان، مخاطبان و پیام‌های خصوصی هم همین‌طور؛ پیام خصوصی رمزنگاری سرتاسری نداره. پیام‌های چت گلوبال، گزارش‌ها و مسدودی‌ها هم روی سرور نگه داشته می‌شن. امتیاز، سکه و تنظیمات روی دستگاه خودت می‌مونن.')+note('تو بازی آنلاین، دستگاه‌ها مستقیم یا از طریق سرور واسط به هم وصل می‌شن و ممکنه IP تو برای بقیه‌ی بازیکن‌ها قابل مشاهده باشه.')]
+  policy:['سیاست حریم خصوصی',()=>note('ورود با گوگل از طریق Supabase انجام می‌شه و ایمیل، نام و عکس حسابت اونجا نگه داشته می‌شه. ایمیل به بازیکن‌ها نشون داده نمی‌شه.')+note('نام نمایشی، بیو، گروه‌ها و کانال‌ها (با پیام‌هاشون) و سابقه‌ی کدهای هدیه هم روی سرور ذخیره می‌شن. یوزرنیم، دوستان، مخاطبان و پیام‌های خصوصی هم همین‌طور؛ پیام خصوصی رمزنگاری سرتاسری نداره. پیام‌های چت گلوبال، گزارش‌ها و مسدودی‌ها هم روی سرور نگه داشته می‌شن. امتیاز، سکه و تنظیمات روی دستگاه خودت می‌مونن.')+note('پیام‌های صوتی روی سرور نگه داشته می‌شن. تو تماس صوتی و بازی آنلاین، دستگاه‌ها مستقیم یا از طریق سرور واسط به هم وصل می‌شن و ممکنه IP تو برای بقیه‌ی بازیکن‌ها قابل مشاهده باشه.')]
 };
 async function accountAction(id){
   const sb=window.supabaseClient, u=window.manchikzUser;
@@ -8541,7 +8550,7 @@ showLang();
     if(!sb||!user()) return null;
     try{ const {data,error}=await sb.rpc(name,args); if(error){ lastErr=(error.code==='PGRST202'?'تابع '+name+' روی سرور نیست':(error.code||'')+' '+(error.message||'')); console.warn(name,error); return null; } return data===null?true:data; }catch(e){ lastErr=String(e&&e.message||e); return null; }
   }
-  const MSG={ok:'انجام شد ✅',sent:'درخواست دوستی فرستاده شد ✅',friends:'با هم دوست شدید 🎉',already:'از قبل فرستاده شده',blocked:'امکانش نیست',limit:'امروز درخواست زیادی فرستادی',slow:'کمی آهسته‌تر',taken:'این یوزرنیم گرفته شده',invalid:'فقط حروف انگلیسی، عدد و _ (۳ تا ۲۰ تا)',none:'پیدا نشد',nouser:'اول یوزرنیم بساز'};
+  const MSG={notfriend:'فقط با دوستات می‌شه تماس گرفت',busy:'مشغوله',ok:'انجام شد ✅',sent:'درخواست دوستی فرستاده شد ✅',friends:'با هم دوست شدید 🎉',already:'از قبل فرستاده شده',blocked:'امکانش نیست',limit:'امروز درخواست زیادی فرستادی',slow:'کمی آهسته‌تر',taken:'این یوزرنیم گرفته شده',invalid:'فقط حروف انگلیسی، عدد و _ (۳ تا ۲۰ تا)',none:'پیدا نشد',nouser:'اول یوزرنیم بساز'};
   const say=r=>toast(r&&MSG[r.status]||('انجام نشد'+(r?(r.status?' ('+r.status+')':''):': '+lastErr.slice(0,120))));
 
   /* ---------- overlay: search / profile / username ---------- */
@@ -8606,7 +8615,7 @@ showLang();
   /* ---------- groups, channels, global search, username ---------- */
   const AF='<svg class="mk-af" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 7v7M15.5 10.500h7"/></svg>';
   function openGroup(r){
-    peer=null; grp=r; so.hidden=true; goto('screen-gchat'); show('mcRoom');
+    peer=null; grp=r; recStop(false); $('mcCall').hidden=true; so.hidden=true; goto('screen-gchat'); show('mcRoom');
     $('mcRoomName').textContent=r.name;
     $('mcMembers').textContent=(r.kind==='channel'?'کانال':'گروه')+' · '+r.members+' عضو';
     document.querySelector('#mcRoom .mc-send').hidden=!r.can_send;
@@ -8679,6 +8688,128 @@ showLang();
     }
   };
 
+  /* ---------- voice messages ---------- */
+  const VOICE=/^\[voice:([0-9a-f-]{36}):(\d{1,2})\]$/;
+  const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+  const preview=b=>VOICE.test(b)?'🎤 پیام صوتی':b;
+  const vCache={};
+  let mrec=null, recWait=false, playing=null;
+  const micStream=async()=>{ try{ return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }catch(_){ toast('اجازه‌ی میکروفن داده نشد'); return null; } };
+  const stopTracks=m=>{ if(m) m.getTracks().forEach(t=>t.stop()); };
+  function recUI(on){ $('mcMic').textContent=on?'⏹':'🎤'; $('mcRecX').hidden=!on; $('mcInput').disabled=on; $('mcInput').placeholder=on?'در حال ضبط… ⏹ = ارسال':'پیام بنویس…'; }
+  async function recStart(){
+    if(recWait||mrec) return;
+    if(!window.MediaRecorder||!navigator.mediaDevices){ toast('مرورگرت ضبط ویس رو پشتیبانی نمی‌کنه'); return; }
+    const to={g:grp,peer}; recWait=true; const stream=await micStream(); recWait=false;
+    if(!stream) return;
+    if(to.g!==grp||to.peer!==peer){ stopTracks(stream); return; }
+    let m; try{ m=new MediaRecorder(stream,{audioBitsPerSecond:24000}); }catch(_){ stopTracks(stream); toast('ضبط شروع نشد'); return; }
+    const parts=[], t0=Date.now(); m.send=false;
+    m.ondataavailable=e=>parts.push(e.data);
+    m.onstop=async()=>{
+      stopTracks(stream); clearTimeout(m.limit);
+      const dur=Math.min(60,Math.round((Date.now()-t0)/1000));
+      if(!m.send||dur<1) return;
+      const mime=(m.mimeType||'audio/webm').split(';')[0], data=await blobToB64(new Blob(parts,{type:mime}));
+      const r=await rpc('voice_put',{p_mime:mime,p_data:data});
+      if(!r||r.status!=='ok'){ say(r); return; }
+      await post(to,'[voice:'+r.id+':'+dur+']');
+    };
+    mrec=m; m.start(); recUI(true); m.limit=setTimeout(()=>recStop(true),60000);
+  }
+  function recStop(send){
+    const m=mrec; if(!m) return; mrec=null; m.send=send; recUI(false);
+    try{ m.stop(); }catch(_){}
+  }
+  function voiceBtn(id,dur){
+    const label='▶ '+clock(dur);
+    const b=btn('mc-voice',label,async()=>{
+      if(playing){ const same=playing.id===id; playing.au.pause(); if(same) return; }
+      if(!vCache[id]){ b.textContent='…'; const r=await rpc('voice_get',{p_id:id}); b.textContent=label; if(!r||!r.data){ toast('ویس دریافت نشد'); return; } vCache[id]='data:'+r.mime+';base64,'+r.data; }
+      const au=new Audio(vCache[id]), cur={id,au}; playing=cur;
+      au.onpause=au.onended=()=>{ b.textContent=label; if(playing===cur) playing=null; };
+      b.textContent='⏸ '+clock(dur);
+      au.play().catch(()=>{ b.textContent=label; playing=null; toast('دوباره بزن'); });
+    });
+    return b;
+  }
+
+  /* ---------- voice call (1:1, friends) ---------- */
+  let call=null, checking=false, ignored='';
+  const ov=el('div'); ov.id='mkCall'; ov.hidden=true; ov.dir='rtl';
+  const ovName=el('h2'), ovState=el('p'), ovBtns=el('div'), ovAudio=el('audio'); ovAudio.autoplay=true;
+  ov.append(ovName,ovState,ovBtns,ovAudio); document.body.appendChild(ov);
+  function callUI(name,state,buttons){ ov.hidden=false; ovName.textContent=name; ovState.textContent=state; ovBtns.textContent=''; buttons.forEach(([t,c,f])=>ovBtns.appendChild(btn(c,t,f))); }
+  function endCall(msg){
+    const c=call; if(!c) return; call=null;
+    clearTimeout(c.timer); clearInterval(c.clock); stopTracks(c.stream); ovAudio.srcObject=null; ov.hidden=true;
+    try{ c.media&&c.media.close(); }catch(_){} try{ c.p&&c.p.destroy(); }catch(_){}
+    rpc('call_end',{p_name:c.user}); if(msg) toast(msg);
+  }
+  const hang=()=>['قطع','red',()=>endCall()];
+  function wire(c,media){
+    c.media=media;
+    media.on('stream',st=>{
+      if(call!==c||c.clock) return;
+      clearTimeout(c.timer); ovAudio.srcObject=st; ovAudio.play().catch(()=>{}); rpc('call_end',{p_name:c.user});
+      const t0=Date.now(); callUI(c.name,'0:00',[hang()]);
+      c.clock=setInterval(()=>ovState.textContent=clock(Math.round((Date.now()-t0)/1000)),1000);
+    });
+    media.on('close',()=>{ if(call===c) endCall('تماس تموم شد'); });
+    media.on('error',()=>{ if(call===c) endCall('تماس قطع شد'); });
+  }
+  function newPeer(c){
+    const p=new Peer(undefined,peerOptsFor('classic')); c.p=p;
+    p.on('error',()=>{ if(call===c) endCall('اتصال تماس برقرار نشد'); });
+    return p;
+  }
+  async function startCall(){
+    if(call||!peer) return;
+    if(typeof Peer==='undefined'){ toast('سرویس تماس بارگذاری نشده'); return; }
+    const c=call={user:peer,name:$('mcRoomName').textContent};
+    recStop(false); callUI(c.name,'در حال تماس…',[hang()]);
+    c.stream=await micStream();
+    if(call!==c){ stopTracks(c.stream); return; }
+    if(!c.stream){ endCall(); return; }
+    const p=newPeer(c);
+    p.on('open',async id=>{
+      const r=await rpc('call_invite',{p_name:c.user,p_peer:id});
+      if(call!==c){ rpc('call_end',{p_name:c.user}); return; }
+      if(!r||r.status!=='ok'){ endCall(); say(r); }
+    });
+    p.on('call',m=>{ if(call!==c||c.media) return; m.answer(c.stream); wire(c,m); });
+    p.on('connection',()=>{ if(call===c) endCall('تماس رد شد'); });
+    c.timer=setTimeout(()=>{ if(call===c) endCall('جواب نداد'); },40000);
+  }
+  async function callPoll(){
+    if(checking||(call&&!call.ringing)) return;
+    checking=true; const r=await rpc('call_check'); checking=false;
+    if(!r) return;
+    if(call){ if(call.ringing&&r.peer!==call.peerId) endCall(); return; }
+    if(!r.peer||r.peer===ignored||typeof Peer==='undefined') return;
+    const c=call={user:r.username,name:r.name,peerId:r.peer,ringing:true};
+    callUI(c.name,'تماس صوتی ورودی',[['جواب','green',()=>answer(c)],['رد','red',()=>decline(c)]]);
+    if(navigator.vibrate) navigator.vibrate([400,200,400]);
+    c.timer=setTimeout(()=>{ if(call===c){ ignored=c.peerId; endCall(); } },40000);
+  }
+  async function answer(c){
+    if(call!==c||!c.ringing) return;
+    c.ringing=false; ignored=c.peerId; callUI(c.name,'در حال وصل شدن…',[hang()]);
+    c.stream=await micStream();
+    if(call!==c){ stopTracks(c.stream); return; }
+    if(!c.stream){ endCall(); return; }
+    const p=newPeer(c);
+    p.on('open',()=>{ if(call===c) wire(c,p.call(c.peerId,c.stream)); });
+    clearTimeout(c.timer); c.timer=setTimeout(()=>{ if(call===c) endCall('تماس وصل نشد'); },25000);
+  }
+  function decline(c){
+    if(call!==c) return;
+    ignored=c.peerId; call=null; clearTimeout(c.timer); ov.hidden=true;
+    const p=new Peer(undefined,peerOptsFor('classic'));
+    p.on('open',()=>p.connect(c.peerId)); setTimeout(()=>p.destroy(),6000);
+    rpc('call_end',{p_name:c.user});
+  }
+
   /* ---------- chat screen ---------- */
   function show(v){
     view=v; const cur=user()?v:'mcGuest';
@@ -8686,7 +8817,7 @@ showLang();
     $('mcActions').hidden=true; $('mcMenu').hidden=true; $('mcEmojis').hidden=true;
   }
   function openRoom(name,title){
-    grp=null; document.querySelector('#mcRoom .mc-send').hidden=false; peer=name||null; so.hidden=true; goto('screen-gchat'); show('mcRoom');
+    grp=null; document.querySelector('#mcRoom .mc-send').hidden=false; peer=name||null; recStop(false); $('mcCall').hidden=!peer; so.hidden=true; goto('screen-gchat'); show('mcRoom');
     $('mcRoomName').textContent=peer?title:'MANCHIKZ Global 🌍';
     $('mcMembers').textContent=peer?'@'+peer:'گپ همگانی';
     last=''; $('mcMsgs').textContent='در حال دریافت…'; load(); if(!peer) members();
@@ -8704,7 +8835,7 @@ showLang();
     if(who!==(grp?'#'+grp.id:peer)){ load(); return; }
     const box=$('mcMsgs');
     if(!Array.isArray(rows)){ if(!last) box.textContent='پیام‌ها دریافت نشد. اینترنت رو چک کن.'; return; }
-    if(!who){ const m=rows[rows.length-1]; $('mcPreview').textContent=m?m.name+': '+m.body:'گپ همه‌ی بازیکن‌ها'; $('mcPTime').textContent=m&&m.created_at?time(new Date(m.created_at)):''; }
+    if(!who){ const m=rows[rows.length-1]; $('mcPreview').textContent=m?m.name+': '+preview(m.body):'گپ همه‌ی بازیکن‌ها'; $('mcPTime').textContent=m&&m.created_at?time(new Date(m.created_at)):''; }
     const sig=(who||'*')+rows.map(r=>r.id).join(',');
     if(sig===last) return;
     const bottom=!last||box.scrollHeight-box.scrollTop-box.clientHeight<80;
@@ -8722,7 +8853,7 @@ showLang();
         }
         if(!g) bubble.addEventListener('click',()=>{ picked=r.id; $('mcActions').hidden=false; });
       }
-      const t=el('span'); t.dir='auto'; text(t,r.body); bubble.appendChild(t);
+      const v=VOICE.exec(r.body), t=el('span'); t.dir='auto'; if(v) t.appendChild(voiceBtn(v[1],+v[2])); else text(t,r.body); bubble.appendChild(t);
       bubble.appendChild(el('small','',(at?time(at):'')+(r.mine?' ✓':'')));
       row.appendChild(bubble); box.appendChild(row);
     });
@@ -8734,7 +8865,7 @@ showLang();
     rpc('mk_my_rooms').then(rows=>{ const box=$('mcGroups'); box.textContent=''; if(Array.isArray(rows)&&rows.length) rows.forEach(r=>box.appendChild(roomItem(r))); else box.appendChild(el('p','mc-empty',Array.isArray(rows)?'هنوز گروه یا کانالی نداری.':'گروه‌ها دریافت نشد')); });
     const [dms,req,friends,contacts]=await Promise.all(['dm_list','friend_requests_list','friends_list','contacts_list'].map(n=>rpc(n)));
     const fill=(id,rows,make,empty)=>{ const box=$(id); box.textContent=''; if(Array.isArray(rows)&&rows.length) rows.forEach(r=>box.appendChild(make(r))); else if(empty) box.appendChild(el('p','mc-empty',empty)); };
-    fill('mcDms',dms,r=>item(r,r.body,()=>openRoom(r.username,r.name)));
+    fill('mcDms',dms,r=>item(r,preview(r.body),()=>openRoom(r.username,r.name)));
     fill('mcReqs',req,r=>{
       const w=el('div','so-req'); w.appendChild(item(r,'@'+r.username,()=>profile(r.username)));
       const answer=ok=>async()=>{ say(await rpc('friend_respond',{p_name:r.username,p_accept:ok})); lists(); };
@@ -8746,12 +8877,15 @@ showLang();
     const t=document.querySelector('.mc-tabs [data-t="friends"]'); if(t) t.textContent='دوستان'+(n?' ('+n+')':'');
     $('addFriendBtn').innerHTML=AF+(n?' '+n:'');
   }
+  async function post(to,body){
+    const r=await (to.g?rpc('mk_room_send',{p_id:to.g.id,p_body:body}):to.peer?rpc('dm_send',{p_name:to.peer,p_body:body}):rpc('chat_send',{p_body:body}));
+    if(r!==true&&(!r||(r.status!=='ok'&&r.status!=='sent'))){ say(r); return false; }
+    await load(); $('mcMsgs').scrollTop=$('mcMsgs').scrollHeight; return true;
+  }
   async function send(){
-    const i=$('mcInput'), body=i.value.trim(); if(!body) return;
+    const i=$('mcInput'), body=i.value.trim(); if(!body||mrec) return;
     i.value=''; $('mcEmojis').hidden=true;
-    const r=await (grp?rpc('mk_room_send',{p_id:grp.id,p_body:body}):peer?rpc('dm_send',{p_name:peer,p_body:body}):rpc('chat_send',{p_body:body}));
-    if(r!==true&&(!r||(r.status!=='ok'&&r.status!=='sent'))){ i.value=body; say(r); return; }
-    await load(); $('mcMsgs').scrollTop=$('mcMsgs').scrollHeight;
+    if(!(await post({g:grp,peer},body))) i.value=body;
   }
   function invite(){
     const url=location.origin+location.pathname;
@@ -8777,7 +8911,10 @@ showLang();
     }
     else if(a==='open') openRoom(null);
     else if(a==='new'){ show('mcNew'); lists(); }
-    else if(a==='back'){ grp=null; peer=null; last=''; show('mcList'); load(); lists(); }
+    else if(a==='rec'){ mrec?recStop(true):recStart(); }
+    else if(a==='recx') recStop(false);
+    else if(a==='call') startCall();
+    else if(a==='back'){ recStop(false); grp=null; peer=null; last=''; show('mcList'); load(); lists(); }
     else if(a==='channel'||a==='group') createRoom(a);
     else if(a==='invite') invite();
     else if(a==='look'){ const row=document.querySelector('#screen-account [data-page="look"]'); if(row) row.click(); }
@@ -8827,7 +8964,7 @@ showLang();
   const tabLabel=()=>{ const t=document.querySelector('.tab[data-tab="screen-account"] span'); if(t) t.textContent=user()?'حساب':'ثبت‌نام'; };
   document.addEventListener('manchikz-auth',()=>{
     const id=user()?user().id||'':'';
-    if(!user()){ ['mcMsgs','mcPreview','mcDms','mcReqs','mcFriendList','mcContacts'].forEach(x=>$(x).textContent=''); last=''; view='mcList'; peer=null; grp=null; $('mcGroups').textContent=''; myName=''; roomKey=''; so.hidden=true; }
+    if(!user()){ recStop(false); endCall(); ['mcMsgs','mcPreview','mcDms','mcReqs','mcFriendList','mcContacts'].forEach(x=>$(x).textContent=''); last=''; view='mcList'; peer=null; grp=null; $('mcGroups').textContent=''; myName=''; roomKey=''; so.hidden=true; }
     show(view); tabLabel();
     setTimeout(async()=>{
       const u=user(); if(!u) return;
@@ -8840,7 +8977,7 @@ showLang();
   let tick=0;
   setInterval(()=>{
     if(!user()||document.hidden) return;
-    register(); tick++;
+    register(); callPoll(); tick++;
     if($('screen-gchat').classList.contains('active')){ if(view==='mcRoom'||view==='mcList') load(); if(view==='mcList'&&tick%3===0) lists(); }
     else if(tick%10===0) lists();
   },4000);
