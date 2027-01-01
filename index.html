@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>منچیکز | Manchikz</title>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Orbitron:wght@700;900&family=Cinzel:wght@700;900&family=Baloo+2:wght@500;700;800&family=Vazirmatn:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;800&family=Noto+Sans+Devanagari:wght@400;600;800&family=Noto+Sans+SC:wght@400;700;800&display=swap" rel="stylesheet">
 <!-- PeerJS: peer-to-peer online rooms (no account / server setup needed) -->
@@ -1322,6 +1324,7 @@ body.social #sakura,body.social #ambCv{display:none !important;}
 #xView{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.94);}
 #xView img{max-width:100%;max-height:100%;}
 </style>
+<script src="mobile-bridge.js" defer></script>
 </head>
 <body class="theme-1">
 <!-- ===================== JAPANESE SCENERY (behind everything) ===================== -->
@@ -8602,11 +8605,21 @@ window.showRoyalScroll=function(){
   }
   $('acGoogle').addEventListener('click',async()=>{
     const sb=window.supabaseClient;
-    if(!/^https?:$/.test(location.protocol)){ toast('ورود با گوگل فقط تو نسخه وب کار می‌کنه'); return; }
-    if(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData){ toast('برای ورود با گوگل، بازی رو تو کروم یا سافاری باز کن'); return; }
     if(!sb){ toast('سرویس ورود هنوز آماده نیست. اینترنتت رو چک کن'); return; }
-    const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
-    if(error) toast('ورود با گوگل انجام نشد');
+    try{
+      const mobile=await window.manchikzMobileAuthReady;
+      if(mobile && mobile.isNative){
+        await mobile.signIn(sb);
+      }else{
+        if(!/^https?:$/.test(location.protocol)){ toast('ورود با گوگل فقط تو نسخه وب کار می‌کنه'); return; }
+        if(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData){ toast('برای ورود با گوگل، بازی رو تو کروم یا سافاری باز کن'); return; }
+        const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+        if(error) toast('ورود با گوگل انجام نشد');
+      }
+    }catch(error){
+      console.error('Manchikz sign-in failed',error);
+      toast('ورود با گوگل انجام نشد. اینترنت و تنظیمات ورود اپ را بررسی کن');
+    }
   });
   // called by the Supabase block when the Google session changes
   window.manchikzAuth=function(user){

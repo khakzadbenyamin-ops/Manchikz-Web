@@ -1,0 +1,22 @@
+{
+  "name": "manchikz",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/mobile-auth.js --bundle --format=iife --platform=browser --target=es2020 --outfile=mobile-bridge.js && node scripts/build-web.mjs",
+    "cap:sync": "npm run build && cap sync",
+    "cap:android": "npm run cap:sync && cap open android",
+    "cap:ios": "npm run cap:sync && cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/browser": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "esbuild": "0.28.2"
+  }
+}
