@@ -8456,7 +8456,7 @@ const CUSTOM={
   ask:['سؤال بپرس',()=>note('سؤالت رو از طریق کانال تلگرام بازی مطرح کن.')+'<p class="pg-note"><a href="https://t.me/kingaf77" target="_blank" rel="noopener">@kingaf77</a></p>'],
   faq:['سؤالات متداول',()=>note('<b>بازی آنلاین وصل نمی‌شه؟</b><br>اینترنت یا فیلترشکن رو بررسی کن و صفحه رو تازه کن.')+note('<b>امتیاز و سکه کجا ذخیره می‌شه؟</b><br>فعلاً فقط روی همین دستگاه.')+note('<b>کد هدیه چطور فعال می‌شه؟</b><br>اول با گوگل وارد شو. هر کد برای هر حساب یک باره.')],
   features:['امکانات بازی',()=>note('منچ کلاسیک و مدرن، مار و پله، بازی آفلاین و آنلاین، روم با کد و لینک، چت و واکنش داخل روم، فروشگاه و ماموریت‌ها.')],
-  policy:['سیاست حریم خصوصی',()=>note('ورود با گوگل از طریق Supabase انجام می‌شه و ایمیل، نام و عکس حسابت اونجا نگه داشته می‌شه. ایمیل به بازیکن‌ها نشون داده نمی‌شه.')+note('نام نمایشی، بیو، گروه‌ها و کانال‌ها (با پیام‌هاشون) و سابقه‌ی کدهای هدیه هم روی سرور ذخیره می‌شن. یوزرنیم، دوستان، مخاطبان و پیام‌های خصوصی هم همین‌طور؛ پیام خصوصی رمزنگاری سرتاسری نداره. پیام‌های چت گلوبال، گزارش‌ها و مسدودی‌ها هم روی سرور نگه داشته می‌شن. امتیاز، سکه و تنظیمات روی دستگاه خودت می‌مونن.')+note('پیام‌های صوتی روی سرور نگه داشته می‌شن. تو تماس صوتی و بازی آنلاین، دستگاه‌ها مستقیم یا از طریق سرور واسط به هم وصل می‌شن و ممکنه IP تو برای بقیه‌ی بازیکن‌ها قابل مشاهده باشه.')]
+  policy:['سیاست حریم خصوصی',()=>note('ورود با گوگل از طریق Supabase انجام می‌شه و ایمیل، نام و عکس حسابت اونجا نگه داشته می‌شه. ایمیل به بازیکن‌ها نشون داده نمی‌شه.')+note('نام نمایشی، بیو، گروه‌ها و کانال‌ها (با پیام‌هاشون) و سابقه‌ی کدهای هدیه هم روی سرور ذخیره می‌شن. یوزرنیم، دوستان، مخاطبان و پیام‌های خصوصی هم همین‌طور؛ پیام خصوصی رمزنگاری سرتاسری نداره. پیام‌های چت گلوبال مستقیم بین گوشی‌ها ردوبدل می‌شن و روی سرور ذخیره نمی‌شن. امتیاز، سکه و تنظیمات روی دستگاه خودت می‌مونن.')+note('پیام‌های صوتی روی سرور نگه داشته می‌شن. تو تماس صوتی و بازی آنلاین، دستگاه‌ها مستقیم یا از طریق سرور واسط به هم وصل می‌شن و ممکنه IP تو برای بقیه‌ی بازیکن‌ها قابل مشاهده باشه.')]
 };
 async function accountAction(id){
   const sb=window.supabaseClient, u=window.manchikzUser;
@@ -8711,6 +8711,7 @@ showLang();
       const dur=Math.min(60,Math.round((Date.now()-t0)/1000));
       if(!m.send||dur<1) return;
       const mime=(m.mimeType||'audio/webm').split(';')[0], data=await blobToB64(new Blob(parts,{type:mime}));
+      if(!to.g&&!to.peer){ gSend('[voice:'+newKey()+':'+dur+']',{mime,data}); return; }
       const r=await rpc('voice_put',{p_mime:mime,p_data:data});
       if(!r||r.status!=='ok'){ say(r); return; }
       await post(to,'[voice:'+r.id+':'+dur+']');
@@ -8744,14 +8745,14 @@ showLang();
     const c=call; if(!c) return; call=null;
     clearTimeout(c.timer); clearInterval(c.clock); stopTracks(c.stream); ovAudio.srcObject=null; ov.hidden=true;
     try{ c.media&&c.media.close(); }catch(_){} try{ c.p&&c.p.destroy(); }catch(_){}
-    rpc('call_end',{p_name:c.user}); if(msg) toast(msg);
+    if(c.live) sayNo(c.live); else rpc('call_end',{p_name:c.user}); if(msg) toast(msg);
   }
   const hang=()=>['قطع','red',()=>endCall()];
   function wire(c,media){
     c.media=media;
     media.on('stream',st=>{
       if(call!==c||c.clock) return;
-      clearTimeout(c.timer); ovAudio.srcObject=st; ovAudio.play().catch(()=>{}); rpc('call_end',{p_name:c.user});
+      clearTimeout(c.timer); ovAudio.srcObject=st; ovAudio.play().catch(()=>{}); if(!c.live) rpc('call_end',{p_name:c.user});
       const t0=Date.now(); callUI(c.name,'0:00',[hang()]);
       c.clock=setInterval(()=>ovState.textContent=clock(Math.round((Date.now()-t0)/1000)),1000);
     });
@@ -8782,9 +8783,9 @@ showLang();
     c.timer=setTimeout(()=>{ if(call===c) endCall('جواب نداد'); },40000);
   }
   async function callPoll(){
-    if(checking||(call&&!call.ringing)) return;
+    if(checking||(call&&(call.live||!call.ringing))) return;
     checking=true; const r=await rpc('call_check'); checking=false;
-    if(!r) return;
+    if(!r||(call&&call.live)) return;
     if(call){ if(call.ringing&&r.peer!==call.peerId) endCall(); return; }
     if(!r.peer||r.peer===ignored||typeof Peer==='undefined') return;
     const c=call={user:r.username,name:r.name,peerId:r.peer,ringing:true};
@@ -8810,6 +8811,157 @@ showLang();
     rpc('call_end',{p_name:c.user});
   }
 
+  /* ---------- live global chat over PeerJS (no database) ---------- */
+  const G_HOST='manchikz-global-live-v1', VDATA=/^[A-Za-z0-9+\/=]+$/, VMIME=/^audio\/(webm|mp4|ogg)$/;
+  let gPeer=null, gConn=null, gState='off', gHost=false, gMsgs=[], gClients=new Map(), gCount=0, gBeat=0, gSeen=0, gWait=0;
+  const gMuted=new Set((()=>{ try{ return JSON.parse(localStorage.getItem('mk_muted'))||[]; }catch(_){ return []; } })());
+  const gMe=()=>({name:String(settings.name||(user().user_metadata||{}).nickname||(user().user_metadata||{}).full_name||'بازیکن').slice(0,14),uid:user().id||''});
+  const gRows=()=>gMsgs.filter(m=>!gMuted.has(m.uid)).map(m=>Object.assign({mine:m.uid===(user()&&user().id)},m));
+  const gInView=()=>!peer&&!grp;
+  function gRefresh(){
+    const m=gRows().pop();
+    if(m){ $('mcPreview').textContent=m.name+': '+preview(m.body); $('mcPTime').textContent=time(new Date(m.created_at)); }
+    if(gInView()){ if(gState==='on') $('mcMembers').textContent=gCount.toLocaleString(lang())+' نفر آنلاین'; if(view==='mcRoom') load(); }
+  }
+  // checks every message that comes from another phone
+  function gClean(m){
+    if(!m||typeof m.body!=='string'||typeof m.id!=='string') return null;
+    const out={id:m.id.slice(0,40),name:String(m.name||'بازیکن').slice(0,14),uid:String(m.uid||'').slice(0,64),pid:String(m.pid||'').slice(0,64),body:m.body.slice(0,500),created_at:+m.created_at||Date.now()};
+    const v=VOICE.exec(out.body);
+    if(v&&m.voice){
+      const d=m.voice;
+      if(!VMIME.test(d.mime)||typeof d.data!=='string'||d.data.length>700000||!VDATA.test(d.data)) return null;
+      out.voice={mime:d.mime,data:d.data};
+    }
+    return out;
+  }
+  function gAdd(raw){
+    const m=gClean(raw); if(!m||gMsgs.some(x=>x.id===m.id)) return null;
+    if(m.voice) vCache[VOICE.exec(m.body)[1]]='data:'+m.voice.mime+';base64,'+m.voice.data;
+    gMsgs.push(m); gMsgs.sort((a,b)=>a.created_at-b.created_at); if(gMsgs.length>40) gMsgs.shift();
+    return m;
+  }
+  const gCast=o=>gClients.forEach(c=>{ if(c.conn.open) try{ c.conn.send(o); }catch(_){} });
+  function gStop(){
+    clearInterval(gBeat); clearTimeout(gWait);
+    const old=gPeer; gPeer=null; gConn=null; gState='off'; gHost=false; gClients=new Map();
+    if(call&&call.live) endCall();
+    try{ old&&old.destroy(); }catch(_){}
+  }
+  function gRetry(){ gStop(); gWait=setTimeout(gJoin,800+Math.random()*2500); }
+  // calls arrive on the same peer; a 'no' connection means declined / hung up
+  function gListen(p){
+    p.on('call',m=>incoming(m));
+    p.on('connection',c=>{
+      if(c.label==='no'){ if(call&&call.live===c.peer) endCall('تماس تموم شد'); return; }
+      if(gHost&&p===gPeer) gAccept(c);
+    });
+    p.on('disconnected',()=>{ if(p===gPeer) try{ p.reconnect(); }catch(_){} });
+  }
+  function gJoin(){
+    if(gState!=='off'||!user()||typeof Peer==='undefined') return;
+    gState='joining';
+    const p=new Peer(undefined,peerOptsFor('classic')); gPeer=p; gListen(p);
+    gWait=setTimeout(()=>{ if(p===gPeer&&gState==='joining') gRetry(); },12000);
+    p.on('open',()=>{
+      if(p!==gPeer||gConn) return;
+      const c=p.connect(G_HOST,{reliable:true}); gConn=c;
+      c.on('open',()=>{
+        if(p!==gPeer) return;
+        gState='on'; clearTimeout(gWait); gSeen=Date.now(); c.send(Object.assign({t:'hello'},gMe()));
+        gBeat=setInterval(()=>{ if(Date.now()-gSeen>20000) gRetry(); },5000);
+      });
+      c.on('data',d=>{
+        if(p!==gPeer||!d) return; gSeen=Date.now();
+        if(d.t==='ping'){ gCount=+d.n||1; gRefresh(); }
+        else if(d.t==='msg'){ if(gAdd(d.m)) gRefresh(); }
+      });
+      c.on('close',()=>{ if(p===gPeer) gRetry(); });
+    });
+    p.on('error',e=>{
+      if(p!==gPeer) return;
+      if(e.type==='peer-unavailable'){
+        if(gState==='joining') gBecomeHost();
+        else if(call&&call.live) endCall('طرف مقابل آفلاینه');
+      } else if(gState==='joining') gRetry();
+    });
+  }
+  function gBecomeHost(){
+    gStop(); gState='joining';
+    const p=new Peer(G_HOST,peerOptsFor('classic')); gPeer=p; gHost=true; gListen(p);
+    p.on('open',()=>{
+      if(p!==gPeer) return;
+      gState='on'; gCount=1; gRefresh();
+      gBeat=setInterval(()=>{ gCount=gClients.size+1; gCast({t:'ping',n:gCount}); gRefresh(); },5000);
+    });
+    p.on('error',e=>{
+      if(p!==gPeer) return;
+      if(e.type==='peer-unavailable'){ if(call&&call.live) endCall('طرف مقابل آفلاینه'); }
+      else if(gState==='joining') gRetry();
+    });
+  }
+  function gAccept(conn){
+    if(gClients.size>=40){ conn.on('open',()=>conn.close()); return; }
+    const c={conn,info:null,last:0};
+    conn.on('data',d=>{
+      if(!d) return;
+      if(d.t==='hello'&&!c.info){
+        c.info={name:String(d.name||'بازیکن').slice(0,14),uid:String(d.uid||'').slice(0,64)}; gClients.set(conn.peer,c);
+        gMsgs.forEach(m=>conn.send({t:'msg',m})); conn.send({t:'ping',n:gClients.size+1});
+      } else if(d.t==='say'&&c.info&&Date.now()-c.last>900){
+        c.last=Date.now();
+        const m=gAdd({id:d.id,body:d.body,voice:d.voice,name:c.info.name,uid:c.info.uid,pid:conn.peer,created_at:Date.now()});
+        if(m){ gCast({t:'msg',m}); gRefresh(); }
+      }
+    });
+    conn.on('close',()=>gClients.delete(conn.peer));
+    conn.on('error',()=>gClients.delete(conn.peer));
+  }
+  function gSend(body,voice){
+    if(gState!=='on'){ gJoin(); toast('در حال وصل شدن؛ چند ثانیه صبر کن'); return false; }
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+    if(gHost){
+      const m=gAdd(Object.assign({id,body,voice,pid:gPeer.id,created_at:Date.now()},gMe()));
+      if(!m) return false; gCast({t:'msg',m}); gRefresh();
+    } else gConn.send({t:'say',id,body,voice});
+    return true;
+  }
+  const newKey=()=>'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>Math.floor(Math.random()*16).toString(16));
+
+  /* live calls: tap a name in the global chat */
+  function askCall(r){
+    if(call||!r.pid||gState!=='on') return;
+    callUI(r.name,'تماس صوتی',[['تماس','green',()=>liveCall(r)],['بستن','red',()=>{ ov.hidden=true; }]]);
+  }
+  async function liveCall(r){
+    if(call||gState!=='on') return;
+    const c=call={live:r.pid,name:r.name};
+    callUI(c.name,'در حال تماس…',[hang()]);
+    c.stream=await micStream();
+    if(call!==c){ stopTracks(c.stream); return; }
+    if(!c.stream||!gPeer){ endCall(); return; }
+    wire(c,gPeer.call(c.live,c.stream,{metadata:{name:gMe().name}}));
+    c.timer=setTimeout(()=>{ if(call===c) endCall('جواب نداد'); },40000);
+  }
+  function sayNo(pid){ if(gPeer&&!gPeer.destroyed) try{ const n=gPeer.connect(pid,{label:'no'}); setTimeout(()=>n.close(),4000); }catch(_){} }
+  function incoming(m){
+    if(call){ sayNo(m.peer); return; }
+    const known=gMsgs.find(x=>x.pid===m.peer);
+    if(known&&gMuted.has(known.uid)){ sayNo(m.peer); return; }
+    const c=call={live:m.peer,media:m,ringing:true,name:String((m.metadata||{}).name||'بازیکن').slice(0,14)};
+    callUI(c.name,'تماس صوتی ورودی',[['جواب','green',async()=>{
+      if(call!==c||!c.ringing) return;
+      c.ringing=false; callUI(c.name,'در حال وصل شدن…',[hang()]);
+      c.stream=await micStream();
+      if(call!==c){ stopTracks(c.stream); return; }
+      if(!c.stream){ endCall(); return; }
+      clearTimeout(c.timer); c.timer=setTimeout(()=>{ if(call===c) endCall('تماس وصل نشد'); },25000);
+      wire(c,m); m.answer(c.stream);
+    }],['رد','red',()=>endCall()]]);
+    if(navigator.vibrate) navigator.vibrate([400,200,400]);
+    c.timer=setTimeout(()=>{ if(call===c) endCall(); },40000);
+  }
+
   /* ---------- chat screen ---------- */
   function show(v){
     view=v; const cur=user()?v:'mcGuest';
@@ -8820,7 +8972,7 @@ showLang();
     grp=null; document.querySelector('#mcRoom .mc-send').hidden=false; peer=name||null; recStop(false); $('mcCall').hidden=!peer; so.hidden=true; goto('screen-gchat'); show('mcRoom');
     $('mcRoomName').textContent=peer?title:'MANCHIKZ Global 🌍';
     $('mcMembers').textContent=peer?'@'+peer:'گپ همگانی';
-    last=''; $('mcMsgs').textContent='در حال دریافت…'; load(); if(!peer) members();
+    last=''; $('mcMsgs').textContent='در حال دریافت…'; load(); if(!peer) gRefresh();
   }
   function text(box,body){   // @username becomes a link to the profile
     body.split(/(@[A-Za-z0-9_]{3,20})/).forEach((part,i)=>{
@@ -8831,12 +8983,12 @@ showLang();
   }
   async function load(){
     if(busy) return; busy=true;
-    const g=grp, who=g?'#'+g.id:peer, rows=await (g?rpc('mk_room_fetch',{p_id:g.id}):who?rpc('dm_fetch',{p_name:who}):rpc('chat_fetch')); busy=false;
+    const g=grp, who=g?'#'+g.id:peer, rows=await (g?rpc('mk_room_fetch',{p_id:g.id}):who?rpc('dm_fetch',{p_name:who}):(gJoin(),gRows())); busy=false;
     if(who!==(grp?'#'+grp.id:peer)){ load(); return; }
     const box=$('mcMsgs');
     if(!Array.isArray(rows)){ if(!last) box.textContent='پیام‌ها دریافت نشد. اینترنت رو چک کن.'; return; }
     if(!who){ const m=rows[rows.length-1]; $('mcPreview').textContent=m?m.name+': '+preview(m.body):'گپ همه‌ی بازیکن‌ها'; $('mcPTime').textContent=m&&m.created_at?time(new Date(m.created_at)):''; }
-    const sig=(who||'*')+rows.map(r=>r.id).join(',');
+    const sig=(who||'*'+gState)+rows.map(r=>r.id).join(',');
     if(sig===last) return;
     const bottom=!last||box.scrollHeight-box.scrollTop-box.clientHeight<80;
     last=sig; box.textContent='';
@@ -8847,20 +8999,20 @@ showLang();
       const row=el('div','mc-row'+(r.mine?' me':'')), bubble=el('div','mc-msg');
       if(!r.mine){
         if(!who||g){
-          const open=()=>r.username?profile(r.username):toast('این کاربر هنوز یوزرنیم نداره');
+          const open=()=>!who?askCall(r):r.username?profile(r.username):toast('این کاربر هنوز یوزرنیم نداره');
           const av=avatar(r.name,r.avatar); av.addEventListener('click',open); row.appendChild(av);
           const n=el('b','',r.name); n.dir='auto'; n.style.color=color(r.name); n.addEventListener('click',e=>{ e.stopPropagation(); open(); }); bubble.appendChild(n);
         }
-        if(!g) bubble.addEventListener('click',()=>{ picked=r.id; $('mcActions').hidden=false; });
+        if(!g) bubble.addEventListener('click',()=>{ picked=r.id; $('mcActions').querySelector('[data-mc="report"]').hidden=!who; $('mcActions').hidden=false; });
       }
       const v=VOICE.exec(r.body), t=el('span'); t.dir='auto'; if(v) t.appendChild(voiceBtn(v[1],+v[2])); else text(t,r.body); bubble.appendChild(t);
       bubble.appendChild(el('small','',(at?time(at):'')+(r.mine?' ✓':'')));
       row.appendChild(bubble); box.appendChild(row);
     });
-    if(!rows.length) box.appendChild(el('div','mc-date','هنوز پیامی نیست'));
+    if(!rows.length) box.appendChild(el('div','mc-date',!who&&gState!=='on'?'در حال وصل شدن…':'هنوز پیامی نیست'));
     if(bottom) box.scrollTop=box.scrollHeight;
   }
-  async function members(){ const n=await rpc('chat_members'); if(!peer&&!grp&&typeof n==='number') $('mcMembers').textContent=n.toLocaleString(lang())+' عضو'; }
+  async function members(){ if(!peer&&!grp) return; const n=await rpc('chat_members'); if(!peer&&!grp&&typeof n==='number') $('mcMembers').textContent=n.toLocaleString(lang())+' عضو'; }
   async function lists(){
     rpc('mk_my_rooms').then(rows=>{ const box=$('mcGroups'); box.textContent=''; if(Array.isArray(rows)&&rows.length) rows.forEach(r=>box.appendChild(roomItem(r))); else box.appendChild(el('p','mc-empty',Array.isArray(rows)?'هنوز گروه یا کانالی نداری.':'گروه‌ها دریافت نشد')); });
     const [dms,req,friends,contacts]=await Promise.all(['dm_list','friend_requests_list','friends_list','contacts_list'].map(n=>rpc(n)));
@@ -8878,6 +9030,7 @@ showLang();
     $('addFriendBtn').innerHTML=AF+(n?' '+n:'');
   }
   async function post(to,body){
+    if(!to.g&&!to.peer) return gSend(body);
     const r=await (to.g?rpc('mk_room_send',{p_id:to.g.id,p_body:body}):to.peer?rpc('dm_send',{p_name:to.peer,p_body:body}):rpc('chat_send',{p_body:body}));
     if(r!==true&&(!r||(r.status!=='ok'&&r.status!=='sent'))){ say(r); return false; }
     await load(); $('mcMsgs').scrollTop=$('mcMsgs').scrollHeight; return true;
@@ -8926,9 +9079,9 @@ showLang();
     else if(a==='block'){
       $('mcActions').hidden=true;
       if(peer){ say(await rpc('user_block',{p_name:peer,p_on:true})); peer=null; last=''; show('mcList'); lists(); }
-      else { const ok=await rpc('chat_block',{p_id:picked}); toast(ok?'کاربر مسدود شد':'انجام نشد'); if(ok){ last=''; load(); } }
+      else { const m=gMsgs.find(x=>x.id===picked); if(m){ gMuted.add(m.uid); try{ localStorage.setItem('mk_muted',JSON.stringify([...gMuted])); }catch(_){} toast('کاربر مسدود شد'); last=''; load(); } }
     }
-    else if(a==='unblock'){ const ok=await rpc('chat_unblock_all'); toast(ok?'مسدودی‌ها برداشته شد':'انجام نشد'); if(ok){ last=''; load(); } }
+    else if(a==='unblock'){ gMuted.clear(); try{ localStorage.removeItem('mk_muted'); }catch(_){} last=''; load(); const ok=await rpc('chat_unblock_all'); toast(ok?'مسدودی‌ها برداشته شد':'انجام نشد'); if(ok){ last=''; load(); } }
   });
   $('mcInput').addEventListener('keydown',e=>{ if(e.key==='Enter') send(); });
   $('addFriendBtn').addEventListener('click',search);
@@ -8964,14 +9117,14 @@ showLang();
   const tabLabel=()=>{ const t=document.querySelector('.tab[data-tab="screen-account"] span'); if(t) t.textContent=user()?'حساب':'ثبت‌نام'; };
   document.addEventListener('manchikz-auth',()=>{
     const id=user()?user().id||'':'';
-    if(!user()){ recStop(false); endCall(); ['mcMsgs','mcPreview','mcDms','mcReqs','mcFriendList','mcContacts'].forEach(x=>$(x).textContent=''); last=''; view='mcList'; peer=null; grp=null; $('mcGroups').textContent=''; myName=''; roomKey=''; so.hidden=true; }
+    if(!user()){ recStop(false); endCall(); gStop(); gMsgs=[]; ['mcMsgs','mcPreview','mcDms','mcReqs','mcFriendList','mcContacts'].forEach(x=>$(x).textContent=''); last=''; view='mcList'; peer=null; grp=null; $('mcGroups').textContent=''; myName=''; roomKey=''; so.hidden=true; }
     show(view); tabLabel();
     setTimeout(async()=>{
       const u=user(); if(!u) return;
       $('acMethod').textContent=(u.user_metadata||{}).bio||'آنلاین';
       if(id!==uid||!myName){ uid=id; const me=await rpc('my_profile'); myName=(me&&me.username)||''; if(me&&!myName) askName(); }
       if(myName) $('acMethod').textContent='@'+myName+' · '+$('acMethod').textContent;
-      load(); lists();
+      gJoin(); load(); lists();
     },0);
   });
   let tick=0;
