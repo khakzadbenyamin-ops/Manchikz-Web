@@ -1151,6 +1151,23 @@ body.social #sakura,body.social #ambCv{display:none !important;}
 .so-add,.so-find{cursor:pointer;border:0;border-radius:10px;padding:6px 10px;background:#7b35f0;color:#fff;font:700 12px 'Vazirmatn',sans-serif;} .so-find{margin-top:8px;padding:10px 16px;}
 .rs-name .so-add{margin-inline-start:6px;padding:3px 8px;font-size:11px;}
 </style>
+<style id="mkFlatCss">
+#app #screen-account,#app #screen-sub{background:#151d27 !important;}
+#app #screen-account .ac-card,#app .pg-card{background:#1d2734;border-radius:16px;box-shadow:none;margin-bottom:12px;overflow:hidden;}
+#app #screen-account .ac-card h3,#app .pg-card h3{color:#6ab7f5;font-size:13px;}
+#app .pg-head{background:#151d27;}
+#app #screen-account .ac-row{display:flex;align-items:center;gap:16px;width:100%;padding:11px 16px;border:0;text-align:start;}
+#app #screen-account .ac-row i{width:30px;height:30px;border-radius:8px;}
+#app #screen-account .ac-row span{flex:1;min-width:0;border:0;}
+#app #screen-account .ac-row b{font-weight:500;font-size:15px;}
+#app #screen-account .ac-row small{color:#7f8d9c;opacity:1;font-size:12px;}
+.mk-af{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;vertical-align:middle;}
+#so .gs-input{text-align:start;border-radius:99px;}
+.gs-tabs{display:flex;background:#1d2734;border-radius:99px;padding:3px;}
+#so .gs-tabs button{flex:1;border-radius:99px;padding:8px 4px;font-size:13px;}
+#so .gs-tabs button.on{background:#2b3d52;color:#6ab7f5;}
+.gs-head{display:flex;justify-content:space-between;align-items:center;color:#7f8d9c;font-size:13px;}
+</style>
 </head>
 <body class="theme-1">
 <!-- ===================== JAPANESE SCENERY (behind everything) ===================== -->
@@ -1259,7 +1276,7 @@ body.social #sakura,body.social #ambCv{display:none !important;}
   <!-- ===================== MAIN MENU ===================== -->
   <div class="screen active" id="screen-menu">
     <div class="ludo-bg"></div>
-    <button type="button" class="mc-addfriend" id="addFriendBtn">➕ افزودن دوست</button>
+    <button type="button" class="mc-addfriend" id="addFriendBtn" aria-label="افزودن دوست"><svg class="mk-af" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 7v7M15.5 10.500h7"/></svg></button>
     <div class="title-wrap">
       <h1 class="title-main">منچیکز</h1>
       <div class="title-sub">MANCHIKZ — Ludo with friends</div>
@@ -1290,7 +1307,7 @@ body.social #sakura,body.social #ambCv{display:none !important;}
       <header class="mc-head"><img class="mc-logo" alt=""><button type="button" data-mc="search" aria-label="جستجو">🔍</button><div class="mc-title"><b>MANCHIKZ</b><small id="mcOnline">آنلاین</small></div><button type="button" data-mc="menu" aria-label="منو">⋮</button></header>
       <div class="mc-tabs"><button type="button" class="on" data-mc="tab" data-t="chats">گفتگوها</button><button type="button" data-mc="tab" data-t="groups">گروه‌ها</button><button type="button" data-mc="tab" data-t="friends">دوستان</button><button type="button" data-mc="tab" data-t="global">🌐 گلوبال</button></div>
       <button type="button" class="mc-item" id="mcGlobalRow" data-mc="open"><img class="mc-logo" alt=""><span><b>MANCHIKZ Global 🌍</b><small id="mcPreview" dir="auto">گپ همه‌ی بازیکن‌ها</small></span><em><small id="mcPTime"></small><i id="mcBadge" hidden></i><u>📌</u></em></button>
-      <div class="mc-scroll"><div id="mcDms"></div><div id="mcFriends" hidden><div id="mcReqs"></div><div id="mcFriendList"></div></div></div>
+      <div class="mc-scroll"><div id="mcDms"></div><div id="mcGroups" hidden></div><div id="mcFriends" hidden><div id="mcReqs"></div><div id="mcFriendList"></div></div></div>
       <p class="mc-empty" id="mcTabEmpty" hidden>هنوز گروهی نداری.</p>
       <button type="button" class="mc-fab" data-mc="new" aria-label="جدید">✏️</button>
     </div>
@@ -1332,9 +1349,15 @@ body.social #sakura,body.social #ambCv{display:none !important;}
           <small id="acMethod"></small>
         </div>
         <div class="ac-card"><h3>تنظیمات</h3>
-<button type="button" class="ac-row" data-page="account"><i style="background:#2196e8" data-ic="user"></i><span><b>حساب کاربری</b><small>نام نمایشی و بیو</small></span></button>
-<button type="button" class="ac-row" data-page="look"><i style="background:#a45be0" data-ic="image"></i><span><b>ظاهر چت</b><small>پس‌زمینه‌ی چت و حساب</small></span></button>
+<button type="button" class="ac-row" data-page="account"><i style="background:#2196e8" data-ic="user"></i><span><b>حساب کاربری</b><small>نام، بیو، یوزرنیم</small></span></button>
+<button type="button" class="ac-row" data-page="chat"><i style="background:#e8961c" data-ic="chat"></i><span><b>تنظیمات چت</b><small>پوسته، اندازه‌ی متن، انیمیشن</small></span></button>
+<button type="button" class="ac-row" data-page="privacy"><i style="background:#38b83c" data-ic="key"></i><span><b>حریم خصوصی و امنیت</b><small>آخرین بازدید، دستگاه‌ها، رمز</small></span></button>
+<button type="button" class="ac-row" data-page="notif"><i style="background:#e5484d" data-ic="horn"></i><span><b>اعلان‌ها و صداها</b><small>صدا، تماس، نشان</small></span></button>
+<button type="button" class="ac-row" data-page="data"><i style="background:#4a72e8" data-ic="pie"></i><span><b>داده و حافظه</b><small>دانلود خودکار رسانه</small></span></button>
+<button type="button" class="ac-row" data-page="folders"><i style="background:#2196e8" data-ic="folder"></i><span><b>پوشه‌های چت</b><small>دسته‌بندی گفتگوها</small></span></button>
 <button type="button" class="ac-row" data-page="devices"><i style="background:#28a9bd" data-ic="laptop"></i><span><b>دستگاه‌ها</b><small>خروج از بقیه دستگاه‌ها</small></span></button>
+<button type="button" class="ac-row" data-page="power"><i style="background:#ef7d26" data-ic="battery"></i><span><b>صرفه‌جویی باتری</b><small>کاهش مصرف وقتی شارژ کمه</small></span></button>
+<button type="button" class="ac-row" data-page="look"><i style="background:#d2569b" data-ic="image"></i><span><b>پس‌زمینه‌ی چت</b><small>انتخاب عکس پس‌زمینه</small></span></button>
 <button type="button" class="ac-row" data-page="lang"><i style="background:#a45be0" data-ic="globe"></i><span><b>زبان</b><small id="acLang">فارسی</small></span></button>
         </div>
         <div class="ac-card"><h3>راهنما و پشتیبانی</h3>
@@ -8419,12 +8442,12 @@ const note=t=>'<p class="pg-note">'+t+'</p>';
 const btn=(id,t)=>'<button type="button" class="ac-big go" id="'+id+'">'+t+'</button>';
 const CUSTOM={
   look:['ظاهر چت',()=>'<div class="mc-walls">'+(window.chatWalls||[]).map((w,i)=>'<button type="button" data-wall="'+i+'" class="'+(i===window.chatWall?'on':'')+'" style="background-image:url('+w+')" aria-label="پس‌زمینه '+(i+1)+'"></button>').join('')+'</div>'],
-  account:['حساب کاربری',()=>'<label class="pg-input"><input id="pgName" placeholder="نام نمایشی" maxlength="14"></label><label class="pg-input"><input id="pgBio" placeholder="بیو" maxlength="70"></label>'+btn('pgSave','ذخیره')],
+  account:['حساب کاربری',()=>'<label class="pg-input"><input id="pgName" placeholder="نام نمایشی" maxlength="14"></label><label class="pg-input"><input id="pgBio" placeholder="بیو" maxlength="70"></label><label class="pg-input"><input id="pgUser" placeholder="یوزرنیم گلوبال" maxlength="20" dir="ltr" autocapitalize="off"></label>'+note('با این یوزرنیم تو جستجوی گلوبال پیدات می‌کنن. حروف انگلیسی، عدد و _ (۳ تا ۲۰ تا).')+btn('pgSave','ذخیره')],
   devices:['دستگاه‌ها',()=>note('با این دکمه، حسابت روی بقیه دستگاه‌ها خارج می‌شه و این دستگاه وارد می‌مونه. ممکنه تا حدود یک ساعت طول بکشه.')+btn('pgOthers','خروج از بقیه دستگاه‌ها')],
   ask:['سؤال بپرس',()=>note('سؤالت رو از طریق کانال تلگرام بازی مطرح کن.')+'<p class="pg-note"><a href="https://t.me/kingaf77" target="_blank" rel="noopener">@kingaf77</a></p>'],
   faq:['سؤالات متداول',()=>note('<b>بازی آنلاین وصل نمی‌شه؟</b><br>اینترنت یا فیلترشکن رو بررسی کن و صفحه رو تازه کن.')+note('<b>امتیاز و سکه کجا ذخیره می‌شه؟</b><br>فعلاً فقط روی همین دستگاه.')+note('<b>کد هدیه چطور فعال می‌شه؟</b><br>اول با گوگل وارد شو. هر کد برای هر حساب یک باره.')],
   features:['امکانات بازی',()=>note('منچ کلاسیک و مدرن، مار و پله، بازی آفلاین و آنلاین، روم با کد و لینک، چت و واکنش داخل روم، فروشگاه و ماموریت‌ها.')],
-  policy:['سیاست حریم خصوصی',()=>note('ورود با گوگل از طریق Supabase انجام می‌شه و ایمیل، نام و عکس حسابت اونجا نگه داشته می‌شه. ایمیل به بازیکن‌ها نشون داده نمی‌شه.')+note('نام نمایشی، بیو و سابقه‌ی کدهای هدیه هم روی سرور ذخیره می‌شن. یوزرنیم، دوستان، مخاطبان و پیام‌های خصوصی هم همین‌طور؛ پیام خصوصی رمزنگاری سرتاسری نداره. پیام‌های چت گلوبال، گزارش‌ها و مسدودی‌ها هم روی سرور نگه داشته می‌شن. امتیاز، سکه و تنظیمات روی دستگاه خودت می‌مونن.')+note('تو بازی آنلاین، دستگاه‌ها مستقیم یا از طریق سرور واسط به هم وصل می‌شن و ممکنه IP تو برای بقیه‌ی بازیکن‌ها قابل مشاهده باشه.')]
+  policy:['سیاست حریم خصوصی',()=>note('ورود با گوگل از طریق Supabase انجام می‌شه و ایمیل، نام و عکس حسابت اونجا نگه داشته می‌شه. ایمیل به بازیکن‌ها نشون داده نمی‌شه.')+note('نام نمایشی، بیو، گروه‌ها و کانال‌ها (با پیام‌هاشون) و سابقه‌ی کدهای هدیه هم روی سرور ذخیره می‌شن. یوزرنیم، دوستان، مخاطبان و پیام‌های خصوصی هم همین‌طور؛ پیام خصوصی رمزنگاری سرتاسری نداره. پیام‌های چت گلوبال، گزارش‌ها و مسدودی‌ها هم روی سرور نگه داشته می‌شن. امتیاز، سکه و تنظیمات روی دستگاه خودت می‌مونن.')+note('تو بازی آنلاین، دستگاه‌ها مستقیم یا از طریق سرور واسط به هم وصل می‌شن و ممکنه IP تو برای بقیه‌ی بازیکن‌ها قابل مشاهده باشه.')]
 };
 async function accountAction(id){
   const sb=window.supabaseClient, u=window.manchikzUser;
@@ -8436,6 +8459,7 @@ async function accountAction(id){
     if(error){ toast('ذخیره نشد'); return; }
     settings.name=nickname; saveSettings();
     const ni=$('nameInput'); if(ni) ni.value=nickname;
+    if(window.mkUsername && !(await window.mkUsername.set($('pgUser').value))) return;
     toast('ذخیره شد ✅');
   } else {
     const {error}=await sb.auth.signOut({scope:'others'});
@@ -8446,7 +8470,7 @@ function open(key){
   if(CUSTOM[key]){
     $('pgTitle').textContent=CUSTOM[key][0];
     $('pgBody').innerHTML=CUSTOM[key][1]();
-    if(key==='account'){ const m=(window.manchikzUser||{}).user_metadata||{}; $('pgName').value=$('acName').textContent.slice(0,14); $('pgBio').value=m.bio||''; }
+    if(key==='account'){ const m=(window.manchikzUser||{}).user_metadata||{}; $('pgName').value=$('acName').textContent.slice(0,14); $('pgBio').value=m.bio||''; $('pgUser').value=window.mkUsername?window.mkUsername.get():''; }
     goto('screen-sub'); $('pgBody').scrollTop=0; return;
   }
   const p=PAGES[key];
@@ -8464,7 +8488,8 @@ $('pgBody').addEventListener('click',e=>{
   const l=e.target.closest('[data-lang]');
   if(l){ const b=document.querySelector('#langMenu button[data-l="'+l.dataset.lang+'"]'); if(b) b.click(); open('lang'); showLang(); return; }
   const w=e.target.closest('[data-wall]'); if(w){ window.setChatWall(+w.dataset.wall); open('look'); return; }
-  const a=e.target.closest('#pgSave,#pgOthers'); if(a) accountAction(a.id);
+  const a=e.target.closest('#pgSave,#pgOthers'); if(a){ accountAction(a.id); return; }
+  if(e.target.closest('.pg-row,[data-soon]')) toast('به زودی');
 });
 new MutationObserver(showLang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 showLang();
@@ -8492,6 +8517,7 @@ showLang();
   window.setChatWall(saved);
 
   const views=['mcGuest','mcList','mcNew','mcRoom'];
+  let lastErr='', grp=null;
   let view='mcList', peer=null, picked=null, last='', busy=false, myName='', uid='', roomKey='';
   const user=()=>window.manchikzUser;
   const lang=()=>document.documentElement.lang||'fa';
@@ -8513,10 +8539,10 @@ showLang();
   async function rpc(name,args){
     const sb=window.supabaseClient;
     if(!sb||!user()) return null;
-    try{ const {data,error}=await sb.rpc(name,args); return error?null:(data===null?true:data); }catch(_){ return null; }
+    try{ const {data,error}=await sb.rpc(name,args); if(error){ lastErr=(error.code==='PGRST202'?'تابع '+name+' روی سرور نیست':(error.code||'')+' '+(error.message||'')); console.warn(name,error); return null; } return data===null?true:data; }catch(e){ lastErr=String(e&&e.message||e); return null; }
   }
   const MSG={ok:'انجام شد ✅',sent:'درخواست دوستی فرستاده شد ✅',friends:'با هم دوست شدید 🎉',already:'از قبل فرستاده شده',blocked:'امکانش نیست',limit:'امروز درخواست زیادی فرستادی',slow:'کمی آهسته‌تر',taken:'این یوزرنیم گرفته شده',invalid:'فقط حروف انگلیسی، عدد و _ (۳ تا ۲۰ تا)',none:'پیدا نشد',nouser:'اول یوزرنیم بساز'};
-  const say=r=>toast(r&&MSG[r.status]||'انجام نشد. دوباره امتحان کن');
+  const say=r=>toast(r&&MSG[r.status]||('انجام نشد'+(r?(r.status?' ('+r.status+')':''):': '+lastErr.slice(0,120))));
 
   /* ---------- overlay: search / profile / username ---------- */
   const so=el('div'); so.id='so'; so.hidden=true; so.dir='rtl';
@@ -8577,6 +8603,82 @@ showLang();
     f.disabled=p.state==='sent'||p.state==='friends'; b.appendChild(f);
   }
 
+  /* ---------- groups, channels, global search, username ---------- */
+  const AF='<svg class="mk-af" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 7v7M15.5 10.500h7"/></svg>';
+  function openGroup(r){
+    peer=null; grp=r; so.hidden=true; goto('screen-gchat'); show('mcRoom');
+    $('mcRoomName').textContent=r.name;
+    $('mcMembers').textContent=(r.kind==='channel'?'کانال':'گروه')+' · '+r.members+' عضو';
+    document.querySelector('#mcRoom .mc-send').hidden=!r.can_send;
+    last=''; $('mcMsgs').textContent='در حال دریافت…'; load();
+  }
+  async function joinRoom(r){
+    const x=await rpc('mk_room_join',{p_id:r.id});
+    if(!x||x.status!=='ok'){ say(x); return; }
+    openGroup(x.room);
+  }
+  const roomItem=r=>item(r,(r.kind==='channel'?'📢 کانال':'👥 گروه')+' · '+r.members+' عضو',()=>joinRoom(r));
+  function createRoom(kind){
+    if(!user()){ toast('اول ثبت‌نام کن'); return; }
+    const word=kind==='channel'?'کانال':'گروه', b=sheet('ساخت '+word), i=el('input','so-input');
+    i.placeholder='اسم '+word; i.maxLength=32; i.dir='auto'; b.appendChild(i);
+    b.appendChild(btn('so-main','ساختن',async x=>{
+      const name=i.value.trim(); if(name.length<2){ toast('اسم حداقل ۲ حرف باشه'); return; }
+      x.disabled=true; const r=await rpc('mk_room_create',{p_kind:kind,p_name:name}); x.disabled=false;
+      if(!r||r.status!=='ok'){ say(r); return; }
+      openGroup(r.room); lists();
+    }));
+    i.focus();
+  }
+  const recent={
+    get(){ try{ return JSON.parse(localStorage.getItem('mk_recent_'+uid))||[]; }catch(_){ return []; } },
+    set(a){ try{ localStorage.setItem('mk_recent_'+uid,JSON.stringify(a.slice(0,10))); }catch(_){} },
+    add(r){ this.set([r,...this.get().filter(x=>(x.username||x.id)!==(r.username||r.id))]); }
+  };
+  function globalSearch(){
+    if(!user()){ toast('اول ثبت‌نام کن'); return; }
+    const b=sheet('جستجوی گلوبال'), i=el('input','so-input gs-input'), tabs=el('div','gs-tabs'), list=el('div');
+    let filter='all', timer=0, n=0;
+    i.placeholder='جستجو…'; i.dir='auto'; i.maxLength=32;
+    const result=r=>{
+      if(r.username) return item(r,'@'+r.username,()=>{ recent.add(r); profile(r.username); });
+      return item(r,(r.kind==='channel'?'📢 کانال':'👥 گروه')+' · '+r.members+' عضو',()=>{ recent.add(r); joinRoom(r); });
+    };
+    const fits=r=>filter==='all'||(r.username?'user':r.kind)===filter;
+    async function run(){
+      const q=i.value.trim().replace(/^@/,''), mine=++n;
+      list.textContent='';
+      if(!q){
+        const old=recent.get().filter(fits);
+        if(old.length){ const h=el('div','gs-head'); h.appendChild(el('span','','اخیر')); h.appendChild(btn('','پاک کردن',()=>{ recent.set([]); run(); })); list.appendChild(h); old.forEach(r=>list.appendChild(result(r))); }
+        return;
+      }
+      if(q.length<2) return;
+      const [people,rooms]=await Promise.all([q.length>=3?rpc('search_users',{p_q:q.toLowerCase()}):[],rpc('mk_room_search',{p_q:q})]);
+      if(mine!==n) return;
+      const all=[].concat(Array.isArray(people)?people:[],Array.isArray(rooms)?rooms:[]).filter(fits);
+      all.forEach(r=>list.appendChild(result(r)));
+      if(!Array.isArray(people)||!Array.isArray(rooms)) list.appendChild(el('p','mc-empty','بخشی از جستجو انجام نشد: '+lastErr.slice(0,100)));
+      else if(!all.length) list.appendChild(el('p','mc-empty','چیزی پیدا نشد'));
+    }
+    [['all','همه'],['user','کاربرها'],['group','گروه‌ها'],['channel','کانال‌ها']].forEach(([k,t])=>{
+      const x=btn(k==='all'?'on':'',t,()=>{ filter=k; tabs.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x)); run(); });
+      tabs.appendChild(x);
+    });
+    i.addEventListener('input',()=>{ clearTimeout(timer); timer=setTimeout(run,350); });
+    b.appendChild(i); b.appendChild(tabs); b.appendChild(list); run(); i.focus();
+  }
+  window.mkUsername={
+    get:()=>myName,
+    async set(v){
+      v=v.trim().replace(/^@/,'').toLowerCase();
+      if(!v||v===myName) return true;
+      const r=await rpc('set_username',{p_name:v});
+      if(r&&r.status==='ok'){ myName=v; return true; }
+      say(r); return false;
+    }
+  };
+
   /* ---------- chat screen ---------- */
   function show(v){
     view=v; const cur=user()?v:'mcGuest';
@@ -8584,7 +8686,7 @@ showLang();
     $('mcActions').hidden=true; $('mcMenu').hidden=true; $('mcEmojis').hidden=true;
   }
   function openRoom(name,title){
-    peer=name||null; so.hidden=true; goto('screen-gchat'); show('mcRoom');
+    grp=null; document.querySelector('#mcRoom .mc-send').hidden=false; peer=name||null; so.hidden=true; goto('screen-gchat'); show('mcRoom');
     $('mcRoomName').textContent=peer?title:'MANCHIKZ Global 🌍';
     $('mcMembers').textContent=peer?'@'+peer:'گپ همگانی';
     last=''; $('mcMsgs').textContent='در حال دریافت…'; load(); if(!peer) members();
@@ -8598,8 +8700,8 @@ showLang();
   }
   async function load(){
     if(busy) return; busy=true;
-    const who=peer, rows=await (who?rpc('dm_fetch',{p_name:who}):rpc('chat_fetch')); busy=false;
-    if(who!==peer){ load(); return; }
+    const g=grp, who=g?'#'+g.id:peer, rows=await (g?rpc('mk_room_fetch',{p_id:g.id}):who?rpc('dm_fetch',{p_name:who}):rpc('chat_fetch')); busy=false;
+    if(who!==(grp?'#'+grp.id:peer)){ load(); return; }
     const box=$('mcMsgs');
     if(!Array.isArray(rows)){ if(!last) box.textContent='پیام‌ها دریافت نشد. اینترنت رو چک کن.'; return; }
     if(!who){ const m=rows[rows.length-1]; $('mcPreview').textContent=m?m.name+': '+m.body:'گپ همه‌ی بازیکن‌ها'; $('mcPTime').textContent=m&&m.created_at?time(new Date(m.created_at)):''; }
@@ -8613,12 +8715,12 @@ showLang();
       if(at&&at.toDateString()!==day){ day=at.toDateString(); box.appendChild(el('div','mc-date',at.toLocaleDateString(lang(),{month:'long',day:'numeric'}))); }
       const row=el('div','mc-row'+(r.mine?' me':'')), bubble=el('div','mc-msg');
       if(!r.mine){
-        if(!who){
+        if(!who||g){
           const open=()=>r.username?profile(r.username):toast('این کاربر هنوز یوزرنیم نداره');
           const av=avatar(r.name,r.avatar); av.addEventListener('click',open); row.appendChild(av);
           const n=el('b','',r.name); n.dir='auto'; n.style.color=color(r.name); n.addEventListener('click',e=>{ e.stopPropagation(); open(); }); bubble.appendChild(n);
         }
-        bubble.addEventListener('click',()=>{ picked=r.id; $('mcActions').hidden=false; });
+        if(!g) bubble.addEventListener('click',()=>{ picked=r.id; $('mcActions').hidden=false; });
       }
       const t=el('span'); t.dir='auto'; text(t,r.body); bubble.appendChild(t);
       bubble.appendChild(el('small','',(at?time(at):'')+(r.mine?' ✓':'')));
@@ -8627,8 +8729,9 @@ showLang();
     if(!rows.length) box.appendChild(el('div','mc-date','هنوز پیامی نیست'));
     if(bottom) box.scrollTop=box.scrollHeight;
   }
-  async function members(){ const n=await rpc('chat_members'); if(!peer&&typeof n==='number') $('mcMembers').textContent=n.toLocaleString(lang())+' عضو'; }
+  async function members(){ const n=await rpc('chat_members'); if(!peer&&!grp&&typeof n==='number') $('mcMembers').textContent=n.toLocaleString(lang())+' عضو'; }
   async function lists(){
+    rpc('mk_my_rooms').then(rows=>{ const box=$('mcGroups'); box.textContent=''; if(Array.isArray(rows)&&rows.length) rows.forEach(r=>box.appendChild(roomItem(r))); else box.appendChild(el('p','mc-empty',Array.isArray(rows)?'هنوز گروه یا کانالی نداری.':'گروه‌ها دریافت نشد')); });
     const [dms,req,friends,contacts]=await Promise.all(['dm_list','friend_requests_list','friends_list','contacts_list'].map(n=>rpc(n)));
     const fill=(id,rows,make,empty)=>{ const box=$(id); box.textContent=''; if(Array.isArray(rows)&&rows.length) rows.forEach(r=>box.appendChild(make(r))); else if(empty) box.appendChild(el('p','mc-empty',empty)); };
     fill('mcDms',dms,r=>item(r,r.body,()=>openRoom(r.username,r.name)));
@@ -8641,13 +8744,13 @@ showLang();
     fill('mcContacts',contacts,r=>item(r,'@'+r.username,()=>profile(r.username)),'هنوز مخاطبی نداری.');
     const n=Array.isArray(req)?req.length:0;
     const t=document.querySelector('.mc-tabs [data-t="friends"]'); if(t) t.textContent='دوستان'+(n?' ('+n+')':'');
-    $('addFriendBtn').textContent='➕ افزودن دوست'+(n?' ('+n+')':'');
+    $('addFriendBtn').innerHTML=AF+(n?' '+n:'');
   }
   async function send(){
     const i=$('mcInput'), body=i.value.trim(); if(!body) return;
     i.value=''; $('mcEmojis').hidden=true;
-    const r=await (peer?rpc('dm_send',{p_name:peer,p_body:body}):rpc('chat_send',{p_body:body}));
-    if(!r||r.status!=='ok'){ i.value=body; say(r); return; }
+    const r=await (grp?rpc('mk_room_send',{p_id:grp.id,p_body:body}):peer?rpc('dm_send',{p_name:peer,p_body:body}):rpc('chat_send',{p_body:body}));
+    if(r!==true&&(!r||(r.status!=='ok'&&r.status!=='sent'))){ i.value=body; say(r); return; }
     await load(); $('mcMsgs').scrollTop=$('mcMsgs').scrollHeight;
   }
   function invite(){
@@ -8664,18 +8767,18 @@ showLang();
     if(a!=='menu') $('mcMenu').hidden=true;
     if(a==='signup') goto('screen-account');
     else if(a==='menu') $('mcMenu').hidden=!$('mcMenu').hidden;
-    else if(a==='search') search();
+    else if(a==='search') globalSearch();
     else if(a==='tab'){
       document.querySelectorAll('.mc-tabs button').forEach(x=>x.classList.toggle('on',x===b));
       const t=b.dataset.t;
       $('mcGlobalRow').hidden=t==='groups'||t==='friends'; $('mcDms').hidden=t!=='chats';
-      $('mcFriends').hidden=t!=='friends'; $('mcTabEmpty').hidden=t!=='groups';
+      $('mcFriends').hidden=t!=='friends'; $('mcGroups').hidden=t!=='groups'; $('mcTabEmpty').hidden=true;
       lists();
     }
     else if(a==='open') openRoom(null);
     else if(a==='new'){ show('mcNew'); lists(); }
-    else if(a==='back'){ peer=null; last=''; show('mcList'); load(); lists(); }
-    else if(a==='channel'||a==='group') toast('به زودی');
+    else if(a==='back'){ grp=null; peer=null; last=''; show('mcList'); load(); lists(); }
+    else if(a==='channel'||a==='group') createRoom(a);
     else if(a==='invite') invite();
     else if(a==='look'){ const row=document.querySelector('#screen-account [data-page="look"]'); if(row) row.click(); }
     else if(a==='emoji') $('mcEmojis').hidden=!$('mcEmojis').hidden;
@@ -8718,13 +8821,13 @@ showLang();
     });
   }
   new MutationObserver(lobbyButtons).observe($('lobbyList'),{childList:true});
-  const findBtn=btn('so-find','🔍 افزودن دوست',search); $('lobbyNote').after(findBtn);
+  const findBtn=btn('so-find','',search); findBtn.innerHTML=AF; findBtn.setAttribute('aria-label','افزودن دوست'); $('lobbyNote').after(findBtn);
 
   /* ---------- session ---------- */
   const tabLabel=()=>{ const t=document.querySelector('.tab[data-tab="screen-account"] span'); if(t) t.textContent=user()?'حساب':'ثبت‌نام'; };
   document.addEventListener('manchikz-auth',()=>{
     const id=user()?user().id||'':'';
-    if(!user()){ ['mcMsgs','mcPreview','mcDms','mcReqs','mcFriendList','mcContacts'].forEach(x=>$(x).textContent=''); last=''; view='mcList'; peer=null; myName=''; roomKey=''; so.hidden=true; }
+    if(!user()){ ['mcMsgs','mcPreview','mcDms','mcReqs','mcFriendList','mcContacts'].forEach(x=>$(x).textContent=''); last=''; view='mcList'; peer=null; grp=null; $('mcGroups').textContent=''; myName=''; roomKey=''; so.hidden=true; }
     show(view); tabLabel();
     setTimeout(async()=>{
       const u=user(); if(!u) return;
