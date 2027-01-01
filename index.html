@@ -1177,6 +1177,21 @@ body.social #sakura,body.social #ambCv{display:none !important;}
 #mkCall button{border:0;border-radius:99px;padding:16px 34px;color:#fff;font:700 15px 'Vazirmatn',sans-serif;cursor:pointer;}
 #mkCall .red{background:#e5484d;} #mkCall .green{background:#2fae4e;}
 </style>
+<style>
+.mc .mc-vm{display:flex;align-items:center;gap:8px;direction:ltr;min-width:190px;padding:2px 0;}
+.mc .mc-vm .mc-play{width:36px;height:36px;border-radius:50%;background:#fff;color:#5b1fc4;flex:0 0 auto;}
+.mc-bar{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.25);cursor:pointer;overflow:hidden;display:block;}
+.mc-bar i{display:block;height:100%;width:0;background:#fff;}
+.mc-vm em{font-style:normal;font-size:11px;opacity:.8;}
+#mkVc{position:fixed;left:10px;right:10px;bottom:calc(var(--tabh,60px) + 70px);z-index:190;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:16px;background:#1d2734;color:#fff;font:600 13px 'Vazirmatn',sans-serif;}
+#mkVc[hidden]{display:none;}
+#mkVc span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#mkVc button{border:0;border-radius:99px;padding:7px 12px;background:#2b3d52;color:#fff;font-family:inherit;cursor:pointer;}
+#mkVc button.red{background:#e5484d;}
+#slPower{position:absolute;left:12px;right:12px;bottom:90px;z-index:40;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;background:rgba(20,12,45,.96);color:#fff;text-align:center;font-family:'Vazirmatn',sans-serif;}
+#slPower[hidden]{display:none;}
+#slPower button{border:2px solid;border-radius:12px;padding:11px;background:none;color:#fff;font:700 14px 'Vazirmatn',sans-serif;cursor:pointer;}
+</style>
 </head>
 <body class="theme-1">
 <!-- ===================== JAPANESE SCENERY (behind everything) ===================== -->
@@ -1329,7 +1344,7 @@ body.social #sakura,body.social #ambCv{display:none !important;}
       <div class="mc-scroll" id="mcContacts"></div>
     </div>
     <div class="mc" id="mcRoom" hidden>
-      <header class="mc-head"><button type="button" data-mc="search" aria-label="جستجو">🔍</button><button type="button" data-mc="back" aria-label="بازگشت">➜</button><img class="mc-logo" alt=""><button type="button" data-mc="call" id="mcCall" aria-label="تماس صوتی" hidden>📞</button><div class="mc-title"><b id="mcRoomName">MANCHIKZ Global 🌍</b><small id="mcMembers">گپ همگانی</small></div><button type="button" data-mc="menu" aria-label="منو">⋮</button></header>
+      <header class="mc-head"><button type="button" data-mc="search" aria-label="جستجو">🔍</button><button type="button" data-mc="back" aria-label="بازگشت">➜</button><img class="mc-logo" alt=""><button type="button" data-mc="vc" id="mcVc" aria-label="ویس چت" hidden>🎧</button><button type="button" data-mc="call" id="mcCall" aria-label="تماس صوتی" hidden>📞</button><div class="mc-title"><b id="mcRoomName">MANCHIKZ Global 🌍</b><small id="mcMembers">گپ همگانی</small></div><button type="button" data-mc="menu" aria-label="منو">⋮</button></header>
       <div class="mc-body"><div class="mc-mark"><img class="mc-logo big" alt=""><b>MANCHIKZ</b></div><div class="mc-msgs" id="mcMsgs"></div></div>
       <div class="mc-actions" id="mcActions" hidden><button type="button" data-mc="report">🚩 گزارش پیام</button><button type="button" data-mc="block">⛔ مسدود کردن</button><button type="button" data-mc="cancel">✕</button></div>
       <div class="mc-emojis" id="mcEmojis" hidden></div>
@@ -3485,7 +3500,7 @@ let snakeFlow = 'offline';
 document.getElementById('snakeBtn').addEventListener('click', ()=>{ window.slKind='snake'; goto('screen-snake'); });
 document.getElementById('snakeOfflineBtn').addEventListener('click', ()=>{ snakeFlow='offline'; goto('screen-snake-style'); });
 document.getElementById('snakeOnlineBtn').addEventListener('click', ()=>{ snakeFlow='online'; goto('screen-snake-style'); });
-document.getElementById('snakeStyleModern').addEventListener('click', ()=>toast(SOON_MSG()));
+document.getElementById('snakeStyleModern').addEventListener('click', ()=>window.slPickStyle(true));
 // (classic offline / online flow: see the Snakes & Ladders script further down)
 document.getElementById('styleModern').addEventListener('click', ()=>{
   gameStyle='modern';
@@ -3774,7 +3789,7 @@ function createRoom(mode){
       if(gaveUp) return;
       opened=true; clearTimeout(giveUp);
       myUid=uid;
-      const room={ code, name:rname, mode, style, kind:(snk?'snake':'ludo'), hostUid:uid, status:'waiting', game:null, seats:{} };
+      const room={ code, name:rname, mode, style, slm:!!(snk&&window.slModern), kind:(snk?'snake':'ludo'), hostUid:uid, status:'waiting', game:null, seats:{} };
       room.seats[0]={ uid, name:cleanName(pname), color:cleanColor(settings.color), connected:true };
       net={ role:'host', code, style, peer, conns:{}, room, closing:false };
       amHost=true; mySeat=0; isOnline=true; roomStarted=false; winHandled=false;
@@ -6688,12 +6703,61 @@ function pcEl(s){ return $('slPcs').querySelector('.sl-pc[data-s="'+s+'"]'); }
 /* ---------------- helpers on the game object ---------------- */
 function activeOf(g){ const r=[]; g.seats.forEach((s,i)=>{ if(s.active) r.push(i); }); return r; }
 function slNext(g,cur){ const a=activeOf(g); return a[(a.indexOf(cur)+1)%a.length]; }
+// next turn; frozen players lose it and thaw by one
+function slPass(g,cur){
+  let n=slNext(g,cur), guard=0;
+  while(g.seats[n].ice>0 && guard++<12){ g.seats[n].ice--; n=slNext(g,n); }
+  return n;
+}
+const SL_LOW=4;   // at or below this square a pawn can't drop 4, so it gets frozen instead
+function slTargets(g,s){
+  return activeOf(g).filter(t=>t!==s && (g.seats[t].pos>SL_LOW || !(g.seats[t].ice>0)));
+}
+function slUsePower(t){
+  if(!SG || slBusy || slRolling || SG.winner!=null || SG.power!==SG.turnSeat || !slMine()) return;
+  const s=SG.turnSeat; if(!slTargets(SG,s).includes(t)) return;
+  const T=SG.seats[t], from=T.pos|0, ice=from<=SL_LOW, end=ice?from:from-4;
+  if(ice) T.ice=2; else T.pos=end;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const e={ id, type:'power', seat:s, target:t, from, end, ice:ice?1:0 };
+  SG.power=null; SG.evt=e; SG.n=(SG.n|0)+1;
+  slLastEvt=id; slQ.push(e); slPush(); slRunQ();
+}
+async function slPlayPower(e,gen){
+  const S=SG.seats[e.seat], T=SG.seats[e.target];
+  if(e.ice){
+    const a=slXY[e.seat]||[0,0], b=slXY[e.target]||[0,0], ball=document.createElementNS(NS,'text');
+    ball.textContent='🧊'; ball.setAttribute('font-size','34'); ball.setAttribute('text-anchor','middle'); $('slFx').appendChild(ball);
+    await slTween(700,k=>{ ball.setAttribute('x',a[0]+(b[0]-a[0])*k); ball.setAttribute('y',a[1]+(b[1]-a[1])*k-Math.sin(k*Math.PI)*90); },gen);
+    ball.remove(); if(gen!==slGen) return;
+    slFlash(b,'#7fd8ff'); slSfx('bump');
+    toast('🧊 '+S.name+' به '+T.name+' توپ یخی زد! دو دور حرکت نمی‌کنه');
+  } else {
+    slSfx('snake'); toast('⬇️ '+S.name+' مهره‌ی '+T.name+' رو ۴ خونه عقب برد');
+    for(let c=e.from-1;c>=e.end;c--){ await slHop(gen,e.target,c+1,c); if(gen!==slGen) return; }
+    slVis[e.target]=e.end; slMov=null;
+  }
+  slPlace(); slRenderHud();
+}
+function slRenderPower(){
+  let box=$('slPower');
+  if(!box){ box=document.createElement('div'); box.id='slPower'; $('screen-snake-game').appendChild(box); }
+  const on=!!SG && SG.winner==null && SG.power===SG.turnSeat && slMine() && !slBusy && !slRolling;
+  box.hidden=!on; box.textContent='';
+  if(!on) return;
+  const h=document.createElement('b'); h.textContent='دو تا شش! کی رو می‌زنی؟'; box.appendChild(h);
+  slTargets(SG,SG.turnSeat).forEach(t=>{
+    const T=SG.seats[t], x=document.createElement('button'); x.type='button'; x.style.borderColor=hexOf(T.color);
+    x.textContent=(T.pos>SL_LOW?'⬇️ ۴ خونه عقب: ':'🧊 توپ یخی: ')+T.name;
+    x.addEventListener('click',()=>slUsePower(t)); box.appendChild(x);
+  });
+}
 function slMine(){ return slOffline ? true : (mySeat===SG.turnSeat); }
 function slShown(){ return !!SG && $('screen-snake-game').classList.contains('active'); }
 function slFresh(mode,colors,names,act){
   return { kind:'snake', mid:Date.now().toString(36)+Math.random().toString(36).slice(2,6), n:0, mode,
     seats:[0,1,2,3].map(i=>({ active:act.includes(i), name:names[i]||('بازیکن '+(i+1)), color:colors[i]||'gold', pos:0 })),
-    turnSeat:act[0], evt:null, last:0, winner:null };
+    turnSeat:act[0], evt:null, last:0, winner:null, modern:false, power:null };
 }
 
 /* ---------------- drawing ---------------- */
@@ -6725,11 +6789,12 @@ function slRenderHud(){
   $('slBanner').textContent = w!=null ? ('🏆 '+SG.seats[w].name+' برد') : ((slOffline||!mine) ? ('نوبت '+T.name) : 'نوبت توئه 🎲');
   $('slPlayers').innerHTML=activeOf(SG).map(s=>{
     const S=SG.seats[s], on=(s===t && w==null), me=(!slOffline && s===mySeat), c=slVis[s];
-    return '<div class="sl-chip'+(on?' on':'')+'"><i style="background:'+hexOf(S.color)+'"></i><span>'+esc(S.name)+(me?' (تو)':'')+'</span><small>'+(c?fa(c):'شروع')+'</small></div>';
+    return '<div class="sl-chip'+(on?' on':'')+'"><i style="background:'+hexOf(S.color)+'"></i><span>'+esc(S.name)+(me?' (تو)':'')+'</span><small>'+(c?fa(c):'شروع')+(S.ice>0?' 🧊'+fa(S.ice):'')+'</small></div>';
   }).join('');
   $('slHint').textContent = w!=null ? '' : (busy ? '…' : (mine ? (slOffline ? 'برای پرتاب تاس بزن' : 'نوبت توئه — تاس بنداز') : ('منتظر '+T.name+'…')));
   document.querySelectorAll('#slPcs .sl-pc').forEach(g=>g.classList.toggle('turn', +g.dataset.s===t && w==null && !busy));
-  $('slDice').classList.toggle('sl-can', mine && !busy && w==null);
+  $('slDice').classList.toggle('sl-can', mine && !busy && w==null && SG.power!==t);
+  slRenderPower();
 }
 function slRenderAll(){ slPlace(); slRenderHud(); }
 
@@ -6816,6 +6881,7 @@ function slFlash(xy,color){
 }
 async function slPlayEvt(e,gen){
   if(!SG) return;
+  if(e.type==='power') return slPlayPower(e,gen);
   const s=e.seat, name=(SG.seats[s]&&SG.seats[s].name)||'', mineMsg=slOffline||s===mySeat;
   // dice for everybody who did not roll it themselves
   if(slShownFace!==e.id){
@@ -6875,9 +6941,11 @@ async function slRunQ(){
 
 /* ---------------- rolling ---------------- */
 function slCanRoll(){
-  return !!SG && slShown() && !slBusy && !slRolling && SG.winner==null && slMine() && !$('slMenuOv').classList.contains('active');
+  return !!SG && SG.power!==SG.turnSeat && slShown() && !slBusy && !slRolling && SG.winner==null && slMine() && !$('slMenuOv').classList.contains('active');
 }
 function slRoll(){
+  // timer ran out while choosing a target: pick the first one
+  if(SG && SG.winner==null && SG.power===SG.turnSeat){ slUsePower(slTargets(SG,SG.turnSeat)[0]); return; }
   if(!slCanRoll()) return;
   const gen=slGen;
   slRolling=true; slRenderHud();
@@ -6901,7 +6969,12 @@ function slCommit(val){
   const e={ id, seat:s, from, roll:val, land, end, six:val===6?1:0, over:over?1:0 };
   SG.seats[s].pos=end; SG.evt=e; SG.last=val; SG.n=(SG.n|0)+1;
   if(end===100) SG.winner=s;
-  else if(val!==6) SG.turnSeat=slNext(SG,s);
+  if(SG.modern){
+    const S=SG.seats[s];
+    S.six=val===6?(S.six|0)+1:0;
+    if(S.six>=2 && SG.winner==null){ S.six=0; if(slTargets(SG,s).length) SG.power=s; }
+  }
+  if(end!==100 && val!==6) SG.turnSeat=slPass(SG,s);
   slShownFace=id; slLastEvt=id; slQ.push(e);
   slPush();
   slRunQ();
@@ -6924,7 +6997,7 @@ function slBegin(g){
   SG=g;
   slSetup();
   goto('screen-snake-game');
-  toast('🐍 برای رسیدن به خونه‌ی ۱۰۰ باید عدد دقیق بیاری • شش = یه بار دیگه');
+  toast(g.modern?'✨ مدرن: دو تا شش پشت هم = حمله به حریف (۴ خونه عقب یا توپ یخی)':'🐍 برای رسیدن به خونه‌ی ۱۰۰ باید عدد دقیق بیاری • شش = یه بار دیگه');
 }
 function slStartOffline(mode){
   try{ leaveRoom(); }catch(_){}
@@ -6933,7 +7006,8 @@ function slStartOffline(mode){
   const others=PREF.filter(c=>c!==settings.color);
   const colors=[], names=[];
   act.forEach((s,j)=>{ colors[s]= j===0 ? settings.color : others[(j-1)%others.length]; names[s]= j===0 ? settings.name : 'بازیکن '+(j+1); });
-  slBegin(slFresh(mode,colors,names,act));
+  const g=slFresh(mode,colors,names,act); g.modern=!!window.slModern;
+  slBegin(g);
 }
 function slStartOnline(){
   if(!net || net.role!=='host') return;
@@ -6945,7 +7019,7 @@ function slStartOnline(){
     used.add(c); colors[i]=c;
   });
   if(act.length<2){ toast('برای شروع حداقل دو نفر لازمه'); return; }
-  room.game=slFresh(room.mode,colors,names,act);
+  room.game=slFresh(room.mode,colors,names,act); room.game.modern=!!room.slm;
   room.status='playing';
   hostBroadcast(null);
   onRoomUpdate(room);
@@ -6958,7 +7032,7 @@ function slSkipDisc(){
   let ch=false, guard=0;
   while(guard++<6){
     const s=room.seats[g.turnSeat];
-    if(s && s.connected===false){ g.turnSeat=slNext(g,g.turnSeat); ch=true; } else break;
+    if(s && s.connected===false){ g.power=null; g.turnSeat=slPass(g,g.turnSeat); ch=true; } else break;
   }
   if(ch){ g.n=(g.n|0)+1; hostBroadcast(null); if(SG===g) slRenderAll(); }
 }
@@ -7083,8 +7157,9 @@ $('slMute').addEventListener('click',toggleMute);
 $('screen-snake-game').addEventListener('click',()=>{ const b=$('rxBar'); if(b) b.classList.remove('open'); });
 
 // menu flow: style -> (offline: player count) | (online: hub)
-$('snakeStyleClassic').addEventListener('click',()=>{
-  window.slKind='snake';
+$('snakeStyleClassic').addEventListener('click',()=>slPickStyle(false));
+function slPickStyle(modern){
+  window.slModern=modern; window.slKind='snake';
   if(snakeFlow==='offline') goto('screen-snake-count');
   else {
     const nm=hubName();
@@ -7092,7 +7167,8 @@ $('snakeStyleClassic').addEventListener('click',()=>{
     $('slOnlineNotice').classList.toggle('hidden',onlineReady());
     goto('screen-sl-online');
   }
-});
+}
+window.slPickStyle=slPickStyle;
 $('snakeCount2').addEventListener('click',()=>slStartOffline('2p'));
 $('snakeCount4').addEventListener('click',()=>slStartOffline('4p'));
 ['slOnlineName','slJoinName'].forEach(id=>{
@@ -8615,7 +8691,7 @@ showLang();
   /* ---------- groups, channels, global search, username ---------- */
   const AF='<svg class="mk-af" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 7v7M15.5 10.500h7"/></svg>';
   function openGroup(r){
-    peer=null; grp=r; recStop(false); $('mcCall').hidden=true; so.hidden=true; goto('screen-gchat'); show('mcRoom');
+    peer=null; grp=r; recStop(false); $('mcCall').hidden=true; $('mcVc').hidden=true; so.hidden=true; goto('screen-gchat'); show('mcRoom');
     $('mcRoomName').textContent=r.name;
     $('mcMembers').textContent=(r.kind==='channel'?'کانال':'گروه')+' · '+r.members+' عضو';
     document.querySelector('#mcRoom .mc-send').hidden=!r.can_send;
@@ -8716,23 +8792,92 @@ showLang();
       if(!r||r.status!=='ok'){ say(r); return; }
       await post(to,'[voice:'+r.id+':'+dur+']');
     };
-    mrec=m; m.start(); recUI(true); m.limit=setTimeout(()=>recStop(true),60000);
+    mrec=m; m.start(); recUI(true);
+    m.tick=setInterval(()=>{ $('mcInput').placeholder='● '+clock(Math.round((Date.now()-t0)/1000))+'  ⏹ = ارسال'; },500); m.limit=setTimeout(()=>recStop(true),60000);
   }
   function recStop(send){
-    const m=mrec; if(!m) return; mrec=null; m.send=send; recUI(false);
+    const m=mrec; if(!m) return; mrec=null; m.send=send; clearInterval(m.tick); recUI(false);
     try{ m.stop(); }catch(_){}
   }
   function voiceBtn(id,dur){
-    const label='▶ '+clock(dur);
-    const b=btn('mc-voice',label,async()=>{
-      if(playing){ const same=playing.id===id; playing.au.pause(); if(same) return; }
-      if(!vCache[id]){ b.textContent='…'; const r=await rpc('voice_get',{p_id:id}); b.textContent=label; if(!r||!r.data){ toast('ویس دریافت نشد'); return; } vCache[id]='data:'+r.mime+';base64,'+r.data; }
-      const au=new Audio(vCache[id]), cur={id,au}; playing=cur;
-      au.onpause=au.onended=()=>{ b.textContent=label; if(playing===cur) playing=null; };
-      b.textContent='⏸ '+clock(dur);
-      au.play().catch(()=>{ b.textContent=label; playing=null; toast('دوباره بزن'); });
+    const wrap=el('div','mc-vm'), bar=el('span','mc-bar'), fill=el('i'), time_=el('em','',clock(dur));
+    bar.appendChild(fill);
+    const ui=cur=>{
+      const on=cur&&!cur.au.paused, d=cur&&isFinite(cur.au.duration)&&cur.au.duration>0?cur.au.duration:dur;
+      b.textContent=on?'⏸':'▶'; fill.style.width=(cur?Math.min(100,cur.au.currentTime/d*100):0)+'%';
+      time_.textContent=clock(cur?Math.round(cur.au.currentTime):dur);
+    };
+    const b=btn('mc-play','▶',async()=>{
+      if(playing&&playing.id===id){ playing.au.paused?playing.au.play():playing.au.pause(); return; }
+      if(playing){ playing.au.pause(); playing.ui(null); playing=null; }
+      if(!vCache[id]){ b.textContent='…'; const r=await rpc('voice_get',{p_id:id}); b.textContent='▶'; if(!r||!r.data){ toast('ویس دریافت نشد'); return; } vCache[id]='data:'+r.mime+';base64,'+r.data; }
+      const au=new Audio(vCache[id]), cur={id,au,ui}; playing=cur;
+      au.onplay=au.onpause=au.ontimeupdate=()=>cur.ui(cur);
+      au.onended=()=>{ cur.ui(null); if(playing===cur) playing=null; };
+      au.play().catch(()=>{ playing=null; cur.ui(null); toast('دوباره بزن'); });
     });
-    return b;
+    bar.addEventListener('click',e=>{ e.stopPropagation(); if(playing&&playing.id===id&&isFinite(playing.au.duration)){ const r=bar.getBoundingClientRect(); playing.au.currentTime=(e.clientX-r.left)/r.width*playing.au.duration; } });
+    wrap.append(b,bar,time_);
+    if(playing&&playing.id===id){ playing.ui=ui; ui(playing); }   // list was redrawn while playing
+    return wrap;
+  }
+
+  /* ---------- group voice chat in the global room (mesh over PeerJS) ---------- */
+  const GV_MAX=8;
+  let gv=null;
+  const gvHost=new Map();   // host only: peer id -> name
+  const gvBar=el('div'); gvBar.id='mkVc'; gvBar.hidden=true; gvBar.dir='rtl';
+  document.body.appendChild(gvBar);
+  function gvUI(){
+    gvBar.hidden=!gv; gvBar.textContent=''; if(!gv) return;
+    const names=gv.list.map(x=>x[1]).join('، ');
+    gvBar.append(el('span','','🎧 ویس چت ('+gv.list.length+'): '+names),
+      btn('',gv.off?'🔇':'🎙️',()=>{ gv.off=!gv.off; gv.stream.getAudioTracks().forEach(t=>t.enabled=!gv.off); gvUI(); }),
+      btn('red','خروج',()=>gvLeave()));
+  }
+  function gvWire(id,media){
+    const old=gv.links.get(id); if(old){ old.media.close(); old.au.srcObject=null; }
+    const link={media,au:new Audio()}; gv.links.set(id,link);
+    media.on('stream',st=>{ const known=gMsgs.find(x=>x.pid===id); link.au.srcObject=st; link.au.muted=!!(known&&gMuted.has(known.uid)); link.au.play().catch(()=>{}); });
+  }
+  function gvList(list){
+    if(!gv||!gPeer) return;
+    gv.list=list.slice(0,GV_MAX);
+    const ids=gv.list.map(x=>x[0]);
+    gv.links.forEach((l,id)=>{ if(!ids.includes(id)){ l.media.close(); l.au.srcObject=null; gv.links.delete(id); } });
+    // the newcomer calls everyone who was there before
+    if(!gv.called&&ids.includes(gPeer.id)){ gv.called=true; clearTimeout(gv.wait); ids.filter(id=>id!==gPeer.id).forEach(id=>gvWire(id,gPeer.call(id,gv.stream,{metadata:{group:1}}))); }
+    gvUI();
+  }
+  function gvPublish(){
+    const list=[...gvHost];
+    gClients.forEach((c,id)=>{ if(gvHost.has(id)&&c.conn.open) c.conn.send({t:'vlist',list}); });
+    if(gv) gvList(list);
+  }
+  function gvAdd(id,name){
+    if(!gvHost.has(id)&&gvHost.size>=GV_MAX) return false;
+    gvHost.set(id,name); gvPublish(); return true;
+  }
+  const gvDrop=id=>{ if(gvHost.delete(id)) gvPublish(); };
+  async function gvJoin(){
+    if(gv) return;
+    if(gState!=='on'){ gJoin(); toast('در حال وصل شدن؛ چند ثانیه صبر کن'); return; }
+    if(call){ toast('اول تماس رو قطع کن'); return; }
+    const me=gv={links:new Map(),list:[],off:false};
+    me.stream=await micStream();
+    if(gv!==me){ stopTracks(me.stream); return; }
+    if(!me.stream){ gv=null; return; }
+    me.wait=setTimeout(()=>{ if(gv===me) gvLeave('ویس چت وصل نشد'); },12000);
+    gvUI();
+    if(gHost){ if(!gvAdd(gPeer.id,gMe().name)) gvLeave('ویس چت پره'); }
+    else gConn.send({t:'vjoin'});
+  }
+  function gvLeave(msg){
+    const old=gv; if(!old) return; gv=null;
+    clearTimeout(old.wait); stopTracks(old.stream);
+    old.links.forEach(l=>{ l.media.close(); l.au.srcObject=null; });
+    if(gHost&&gPeer) gvDrop(gPeer.id); else if(gConn&&gConn.open) gConn.send({t:'vleave'});
+    gvUI(); if(msg) toast(msg);
   }
 
   /* ---------- voice call (1:1, friends) ---------- */
@@ -8846,12 +8991,13 @@ showLang();
     clearInterval(gBeat); clearTimeout(gWait);
     const old=gPeer; gPeer=null; gConn=null; gState='off'; gHost=false; gClients=new Map();
     if(call&&call.live) endCall();
+    gvLeave(); gvHost.clear();
     try{ old&&old.destroy(); }catch(_){}
   }
   function gRetry(){ gStop(); gWait=setTimeout(gJoin,800+Math.random()*2500); }
   // calls arrive on the same peer; a 'no' connection means declined / hung up
   function gListen(p){
-    p.on('call',m=>incoming(m));
+    p.on('call',m=>{ if((m.metadata||{}).group){ if(gv){ gvWire(m.peer,m); m.answer(gv.stream); } else m.close(); } else incoming(m); });
     p.on('connection',c=>{
       if(c.label==='no'){ if(call&&call.live===c.peer) endCall('تماس تموم شد'); return; }
       if(gHost&&p===gPeer) gAccept(c);
@@ -8874,6 +9020,8 @@ showLang();
       c.on('data',d=>{
         if(p!==gPeer||!d) return; gSeen=Date.now();
         if(d.t==='ping'){ gCount=+d.n||1; gRefresh(); }
+        else if(d.t==='vlist'&&Array.isArray(d.list)){ gvList(d.list); }
+        else if(d.t==='vfull'){ gvLeave('ویس چت پره'); }
         else if(d.t==='msg'){ if(gAdd(d.m)) gRefresh(); }
       });
       c.on('close',()=>{ if(p===gPeer) gRetry(); });
@@ -8908,14 +9056,16 @@ showLang();
       if(d.t==='hello'&&!c.info){
         c.info={name:String(d.name||'بازیکن').slice(0,14),uid:String(d.uid||'').slice(0,64)}; gClients.set(conn.peer,c);
         gMsgs.forEach(m=>conn.send({t:'msg',m})); conn.send({t:'ping',n:gClients.size+1});
+      } else if(d.t==='vjoin'&&c.info){ if(!gvAdd(conn.peer,c.info.name)) conn.send({t:'vfull'});
+      } else if(d.t==='vleave'){ gvDrop(conn.peer);
       } else if(d.t==='say'&&c.info&&Date.now()-c.last>900){
         c.last=Date.now();
         const m=gAdd({id:d.id,body:d.body,voice:d.voice,name:c.info.name,uid:c.info.uid,pid:conn.peer,created_at:Date.now()});
         if(m){ gCast({t:'msg',m}); gRefresh(); }
       }
     });
-    conn.on('close',()=>gClients.delete(conn.peer));
-    conn.on('error',()=>gClients.delete(conn.peer));
+    conn.on('close',()=>{ gClients.delete(conn.peer); gvDrop(conn.peer); });
+    conn.on('error',()=>{ gClients.delete(conn.peer); gvDrop(conn.peer); });
   }
   function gSend(body,voice){
     if(gState!=='on'){ gJoin(); toast('در حال وصل شدن؛ چند ثانیه صبر کن'); return false; }
@@ -8935,6 +9085,7 @@ showLang();
   }
   async function liveCall(r){
     if(call||gState!=='on') return;
+    gvLeave();
     const c=call={live:r.pid,name:r.name};
     callUI(c.name,'در حال تماس…',[hang()]);
     c.stream=await micStream();
@@ -8951,7 +9102,7 @@ showLang();
     const c=call={live:m.peer,media:m,ringing:true,name:String((m.metadata||{}).name||'بازیکن').slice(0,14)};
     callUI(c.name,'تماس صوتی ورودی',[['جواب','green',async()=>{
       if(call!==c||!c.ringing) return;
-      c.ringing=false; callUI(c.name,'در حال وصل شدن…',[hang()]);
+      c.ringing=false; gvLeave(); callUI(c.name,'در حال وصل شدن…',[hang()]);
       c.stream=await micStream();
       if(call!==c){ stopTracks(c.stream); return; }
       if(!c.stream){ endCall(); return; }
@@ -8969,7 +9120,7 @@ showLang();
     $('mcActions').hidden=true; $('mcMenu').hidden=true; $('mcEmojis').hidden=true;
   }
   function openRoom(name,title){
-    grp=null; document.querySelector('#mcRoom .mc-send').hidden=false; peer=name||null; recStop(false); $('mcCall').hidden=!peer; so.hidden=true; goto('screen-gchat'); show('mcRoom');
+    grp=null; document.querySelector('#mcRoom .mc-send').hidden=false; peer=name||null; recStop(false); $('mcCall').hidden=!peer; $('mcVc').hidden=!!peer; so.hidden=true; goto('screen-gchat'); show('mcRoom');
     $('mcRoomName').textContent=peer?title:'MANCHIKZ Global 🌍';
     $('mcMembers').textContent=peer?'@'+peer:'گپ همگانی';
     last=''; $('mcMsgs').textContent='در حال دریافت…'; load(); if(!peer) gRefresh();
@@ -9067,6 +9218,7 @@ showLang();
     else if(a==='rec'){ mrec?recStop(true):recStart(); }
     else if(a==='recx') recStop(false);
     else if(a==='call') startCall();
+    else if(a==='vc') gv?gvLeave():gvJoin();
     else if(a==='back'){ recStop(false); grp=null; peer=null; last=''; show('mcList'); load(); lists(); }
     else if(a==='channel'||a==='group') createRoom(a);
     else if(a==='invite') invite();
